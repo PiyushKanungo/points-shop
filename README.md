@@ -36,7 +36,7 @@ component on each wallet showing its ledger, and permission-gated point adjustme
 ## Architecture
 
 ```mermaid
-flowchart LR
+flowchart TB
   visitor([Visitor's browser])
 
   subgraph vercel["Vercel"]
