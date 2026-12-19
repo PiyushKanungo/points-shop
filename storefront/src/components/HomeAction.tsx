@@ -4,12 +4,12 @@ import Link from "next/link";
 import { useSession } from "./Header";
 
 /** Sign in for visitors; for a signed-in visitor, their balance and a way to spend it. */
-export function HomeAction({ startPoints }: { startPoints: number }) {
+export function HomeAction({ startPoints, centered = false }: { startPoints: number; centered?: boolean }) {
   const info = useSession();
 
   if (info?.signedIn) {
     return (
-      <div className="flex flex-col items-start gap-2">
+      <div className={`flex flex-col gap-2 ${centered ? "items-center" : "items-start"}`}>
         <a href="#buy" className="btn-primary min-h-12 px-6 text-base">
           Spend your points
         </a>
@@ -21,7 +21,7 @@ export function HomeAction({ startPoints }: { startPoints: number }) {
   }
 
   return (
-    <div className="flex flex-col items-start gap-2">
+    <div className={`flex flex-col gap-2 ${centered ? "items-center" : "items-start"}`}>
       <Link href="/signin" className="btn-primary min-h-12 px-6 text-base">
         Sign in with email
       </Link>

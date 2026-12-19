@@ -1,14 +1,15 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { readJson, requireSession } from "@/lib/api";
-import { assertHuman } from "@/lib/bot-check";
+import { readJson } from "@/lib/api";
+import { assertHuman, limitGuestChat } from "@/lib/bot-check";
 import { getBackend } from "@/lib/backend";
-import { clearChat, getChat, setChat } from "@/lib/chat-cookie";
+import { clearChat, getChat, GUEST, setChat } from "@/lib/chat-cookie";
 import { sendEmail } from "@/lib/email/send";
 import { orderConfirmedEmail, ownerOrderAlert } from "@/lib/email/templates";
 import { getEnv } from "@/lib/env";
 import { errorResponse, ShopError } from "@/lib/errors";
 import { assertSameOrigin } from "@/lib/origin";
+import { getSession } from "@/lib/session";
 
 export const maxDuration = 60;
 
@@ -18,14 +19,25 @@ const bodySchema = z.object({
   fresh: z.boolean().optional(),
 });
 
-/** One chat turn. The agent sees the visitor's text plus a server-held chat key; nothing else identifies the wallet. */
+/**
+ * One chat turn. The agent sees the visitor's text plus a server-held chat key; nothing else identifies the wallet.
+ * Visitors who aren't signed in chat as guests: no key, so the agent can talk about the shop but not any wallet.
+ */
 export async function POST(request: Request) {
   try {
     assertSameOrigin(request);
     await assertHuman(request, undefined, false);
-    const session = await requireSession();
     const { message, fresh } = await readJson(request, bodySchema);
     const backend = getBackend();
+    const session = await getSession();
+
+    if (!session) {
+      await limitGuestChat(request);
+      const previous = fresh ? null : await getChat(GUEST);
+      const result = await backend.sendGuestChat(message, previous?.sessionId);
+      await setChat({ walletId: GUEST, chatKey: GUEST, sessionId: result.sessionId });
+      return NextResponse.json({ reply: result.reply, orderPlaced: false });
+    }
 
     let chat = fresh ? null : await getChat(session.walletId);
     chat ??= { walletId: session.walletId, chatKey: await backend.startChat(session.walletId) };

@@ -6,6 +6,9 @@ import { getEnv } from "./env";
 export const CHAT_COOKIE = "ps_chat";
 const MAX_AGE_SECONDS = 60 * 60;
 
+/** The subject a guest chat is signed with; no wallet ID can equal it. */
+export const GUEST = "guest";
+
 export interface Chat {
   walletId: string;
   chatKey: string;

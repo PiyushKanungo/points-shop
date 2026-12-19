@@ -153,6 +153,9 @@ export const salesforceBackend: ShopBackend = {
       CHAT_TIMEOUT_MS,
     ),
 
+  sendGuestChat: (text, sessionId) =>
+    call<ChatReply>("POST", "chat/guest", { text, ...(sessionId ? { sessionId } : {}) }, CHAT_TIMEOUT_MS),
+
   sendEmail: async (to, subject, html) => {
     await call("POST", "email", { ...(to ? { to } : { toOwner: true }), subject, html });
   },

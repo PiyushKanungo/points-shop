@@ -38,6 +38,22 @@ private class ShopPublicServicesTest {
   }
 
   @IsTest
+  static void guestsChatWithoutAWallet() {
+    ConciergeService.replyForTest = 'Piyush builds SFCC storefronts.';
+    Map<String, Object> message = new Map<String, Object>{ 'text' => 'Who is Piyush?' };
+    Assert.areEqual(200, post('chat/guest', message));
+    String body = RestContext.response.responseBody.toString();
+    Assert.isTrue(body.contains('Piyush builds SFCC storefronts.'));
+    Assert.isTrue(body.contains('test-session'), 'A session to continue the chat');
+    Assert.areEqual(0, [SELECT COUNT() FROM Wallet__c], 'No wallet is created or touched');
+
+    message.put('text', ' ');
+    Assert.areEqual(400, post('chat/guest', message));
+    message.put('text', 'x'.repeat(ConciergeService.MAX_MESSAGE + 1));
+    Assert.areEqual(400, post('chat/guest', message));
+  }
+
+  @IsTest
   static void attemptsAreLimitedPerWindow() {
     Map<String, Object> attempt = new Map<String, Object>{
       'key' => 'abc',

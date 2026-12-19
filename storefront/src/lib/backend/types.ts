@@ -101,6 +101,8 @@ export interface ShopBackend {
   saveResume(walletId: string, orderId: string, pdfBase64: string): Promise<Order>;
   startChat(walletId: string): Promise<string>;
   sendChat(walletId: string, chatKey: string, text: string, sessionId?: string): Promise<ChatReply>;
+  /** A chat turn for a visitor who isn't signed in: the agent can't see or change any wallet. */
+  sendGuestChat(text: string, sessionId?: string): Promise<ChatReply>;
   /** Sends through Salesforce; `to` null means the shop's owner. */
   sendEmail(to: string | null, subject: string, html: string): Promise<void>;
   saveDetails(walletId: string, orderId: string, details: OrderDetails): Promise<Order>;

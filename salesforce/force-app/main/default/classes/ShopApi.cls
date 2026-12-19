@@ -119,6 +119,10 @@ global with sharing class ShopApi {
           (RateLimitService.Request) parse(body, RateLimitService.Request.class, false)
         );
       }
+      if (n == 2 && path[0] == 'chat' && path[1] == 'guest') {
+        ShopDtos.ChatRequest r = (ShopDtos.ChatRequest) parse(body, ShopDtos.ChatRequest.class, false);
+        return ConciergeService.sendGuest(r.sessionId, r.text);
+      }
       if (n == 1 && path[0] == 'email') {
         ShopEmailService.send(
           (ShopEmailService.Request) parse(body, ShopEmailService.Request.class, false)

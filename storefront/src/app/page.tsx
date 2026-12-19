@@ -211,13 +211,13 @@ export default async function HomePage() {
 
       {/* The next step, with the first thing it gets you. */}
       <section aria-labelledby="next-heading" className="bg-trail-soft py-16 sm:py-24">
-        <div className="mx-auto grid max-w-6xl gap-10 px-5 sm:px-8 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:items-end">
+        <div className="mx-auto flex max-w-6xl flex-col items-center space-y-10 px-5 text-center sm:px-8">
           {firstOrderReachable ? (
-            <div className="space-y-4">
+            <div className="flex flex-col items-center space-y-8">
               <h2 id="next-heading" className="text-[clamp(2rem,4vw,3.25rem)] leading-none">
                 Your first question is two steps away
               </h2>
-              <p className="flex flex-wrap items-start gap-x-5 gap-y-3">
+              <p className="flex flex-wrap items-start justify-center gap-x-5 gap-y-3">
                 {[
                   [startPoints, "sign in"],
                   [feedback.points, "feedback"],
@@ -230,7 +230,7 @@ export default async function HomePage() {
                       </span>
                     )}
                     {i > 0 && <span className="sr-only">{i === 1 ? "plus" : "equals"}</span>}
-                    <span className="flex flex-col">
+                    <span className="flex flex-col items-center">
                       <span className="num text-[clamp(2.5rem,5vw,4rem)] leading-none text-trail">{value}</span>
                       <span className="mt-2 text-sm text-muted">{label}</span>
                     </span>
@@ -243,7 +243,7 @@ export default async function HomePage() {
               Start with {startPoints} points
             </h2>
           )}
-          <HomeAction startPoints={startPoints} />
+          <HomeAction startPoints={startPoints} centered />
         </div>
       </section>
     </div>

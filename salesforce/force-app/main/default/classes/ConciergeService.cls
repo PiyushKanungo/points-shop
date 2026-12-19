@@ -1,6 +1,6 @@
 /**
- * Runs the Agentforce concierge for a signed-in visitor. Each chat has a random key stored on the
- * wallet. The key travels with every message and is the only identity the agent's actions accept,
+ * Runs the Agentforce concierge. For a signed-in visitor, each chat has a random key stored on the
+ * wallet; the key travels with every message and is the only identity the agent's actions accept,
  * so neither the visitor nor the model can name another wallet.
  */
 public without sharing class ConciergeService {
@@ -49,6 +49,19 @@ public without sharing class ConciergeService {
     MessageResult result = ask('[chatKey=' + chatKey + ']\n' + message, sessionId);
     update new Wallet__c(Id = walletId, Chat_Day__c = Date.today(), Chat_Count__c = used + 1);
     return result;
+  }
+
+  /**
+   * A chat turn for a visitor who isn't signed in. There is no chat key, so the agent's wallet
+   * actions have nothing to act on: it can describe the shop and Piyush, not balances or orders.
+   * The storefront rate-limits guests before calling this.
+   */
+  public static MessageResult sendGuest(String sessionId, String text) {
+    String message = text == null ? '' : text.trim();
+    if (message == '' || message.length() > MAX_MESSAGE) {
+      throw new ShopException(ShopException.VALIDATION, 'Messages must be 1 to 500 characters.');
+    }
+    return ask('[guest]\n' + message, sessionId);
   }
 
   /** The wallet a chat key belongs to, or null. */

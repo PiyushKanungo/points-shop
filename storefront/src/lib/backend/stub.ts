@@ -79,6 +79,10 @@ export const stubBackend: ShopBackend = {
     return { reply: `You have ${wallet.balance} points.`, sessionId: sessionId ?? "stub-session" };
   },
 
+  async sendGuestChat(_text: string, sessionId?: string) {
+    return { reply: "Sign in to see your points. Piyush answers every order himself.", sessionId: sessionId ?? "stub-guest" };
+  },
+
   async sendEmail() {},
 
   async getCatalog() {

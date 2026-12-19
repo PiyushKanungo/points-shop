@@ -31,6 +31,13 @@ async function limit(scope: string, value: string, max: number, windowMinutes: n
   }
 }
 
+/** Limits concierge chats for visitors who aren't signed in: 15 per visitor an hour, 150 a day in total. */
+export async function limitGuestChat(request: Request): Promise<void> {
+  const ip = clientIp(request);
+  if (ip) await limit("guest-chat-ip", ip, 15, 60);
+  await limit("guest-chat-all", "all", 150, 24 * 60);
+}
+
 /** Limits sign-in emails: 5 per address and 20 per visitor an hour, 300 a day in total. */
 export async function limitSignInEmails(request: Request, email: string): Promise<void> {
   await limit("email", email, 5, 60);

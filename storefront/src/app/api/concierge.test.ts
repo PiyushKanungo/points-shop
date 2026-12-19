@@ -29,9 +29,14 @@ async function signIn(email: string) {
 describe("concierge", () => {
   beforeEach(() => jar.clear());
 
-  it("needs a session and a message", async () => {
-    expect((await chat(req({ message: "hi" }))).status).toBe(401);
-    await signIn("chat1@example.com");
+  it("answers guests without touching a wallet, and needs a message", async () => {
+    const res = await chat(req({ message: "who is Piyush?", fresh: true }));
+    expect(res.status).toBe(200);
+    expect((await res.json()).orderPlaced).toBe(false);
+    expect((await getChat("guest"))?.sessionId).toBe("stub-guest");
+    expect((await chat(req({ message: " " }))).status).toBe(400);
+    const wallet = await signIn("chat1@example.com");
+    expect(await getChat(wallet)).toBeNull();
     expect((await chat(req({ message: " " }))).status).toBe(400);
   });
 
