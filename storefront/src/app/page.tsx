@@ -7,7 +7,7 @@ import { RefCapture } from "@/components/RefCapture";
 import type { FulfilmentType } from "@/lib/backend/types";
 import { getCachedCatalog } from "@/lib/catalog";
 
-const PORTFOLIO_URL = "https://piyush-kanungo-portfolio.vercel.app/";
+const PORTFOLIO_URL = "https://www.piyushkanungo.com/";
 
 const WHAT_YOU_SEND: Record<FulfilmentType, string> = {
   Question: "your question",
