@@ -1,0 +1,95 @@
+<template>
+  <lightning-card title="Points ledger" icon-name="standard:ledger">
+    <div class="slds-var-p-horizontal_medium">
+      <template lwc:if={isLoading}>
+        <lightning-spinner alternative-text="Loading the ledger" size="small"></lightning-spinner>
+      </template>
+
+      <template lwc:if={loadError}>
+        <div class="slds-text-color_error load-error" role="alert">{loadError}</div>
+      </template>
+
+      <template lwc:if={summary}>
+        <div class="slds-grid slds-gutters slds-var-m-bottom_medium totals">
+          <div class="slds-col">
+            <p class="slds-text-title">Balance</p>
+            <p class="slds-text-heading_medium balance">{balanceLabel}</p>
+          </div>
+          <div class="slds-col">
+            <p class="slds-text-title">Earned</p>
+            <p class="slds-text-heading_small earned">{earnedLabel}</p>
+          </div>
+          <div class="slds-col">
+            <p class="slds-text-title">Spent</p>
+            <p class="slds-text-heading_small spent">{spentLabel}</p>
+          </div>
+        </div>
+
+        <lightning-combobox
+          class="type-filter slds-var-m-bottom_small"
+          label="Entry type"
+          value={entryType}
+          options={typeOptions}
+          onchange={handleTypeChange}
+        ></lightning-combobox>
+
+        <template lwc:if={hasRows}>
+          <lightning-datatable
+            key-field="id"
+            data={rows}
+            columns={columns}
+            hide-checkbox-column
+            show-row-number-column
+          ></lightning-datatable>
+          <template lwc:if={summary.hasMore}>
+            <p class="slds-text-body_small slds-var-m-top_x-small more-note">
+              Showing the newest 200 entries. Open the Points Ledger tab for the full history.
+            </p>
+          </template>
+        </template>
+        <template lwc:else>
+          <p class="slds-text-color_weak empty">No ledger entries yet.</p>
+        </template>
+
+        <template lwc:if={canAdjust}>
+          <div class="slds-var-m-top_medium slds-border_top slds-var-p-top_small adjust-form">
+            <p class="slds-text-heading_small slds-var-m-bottom_x-small">Post an adjustment</p>
+            <div class="slds-grid slds-gutters slds-wrap">
+              <div class="slds-col slds-size_1-of-3">
+                <lightning-input
+                  class="adjust-input amount-input"
+                  type="number"
+                  label="Points"
+                  field-level-help="Use a minus sign to deduct points."
+                  step="1"
+                  min="-10000"
+                  max="10000"
+                  required
+                  value={adjustAmount}
+                  onchange={handleAmountChange}
+                ></lightning-input>
+              </div>
+              <div class="slds-col slds-size_2-of-3">
+                <lightning-input
+                  class="adjust-input reason-input"
+                  label="Reason"
+                  max-length="255"
+                  required
+                  value={adjustReason}
+                  onchange={handleReasonChange}
+                ></lightning-input>
+              </div>
+            </div>
+            <lightning-button
+              class="slds-var-m-top_small adjust-button"
+              variant="brand"
+              label="Post adjustment"
+              disabled={saving}
+              onclick={handleAdjust}
+            ></lightning-button>
+          </div>
+        </template>
+      </template>
+    </div>
+  </lightning-card>
+</template>

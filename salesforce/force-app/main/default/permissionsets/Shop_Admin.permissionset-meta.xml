@@ -4,6 +4,14 @@
         <application>Points_Shop</application>
         <visible>true</visible>
     </applicationVisibilities>
+    <classAccesses>
+        <apexClass>WalletLedgerController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>Adjust_Points</name>
+    </customPermissions>
     <description>Piyush: run the shop from the Salesforce app. Ledger is read-only; corrections are Adjustment entries.</description>
     <fieldPermissions>
         <editable>true</editable>

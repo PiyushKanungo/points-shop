@@ -17,7 +17,7 @@ Browser ──> Next.js on Vercel ──(OAuth client credentials, Apex REST)─
 
 | Path | What it holds |
 | --- | --- |
-| `salesforce/` | Salesforce DX project: custom objects, validation rules, Apex service classes, Apex REST API, triggers, tests, seed data |
+| `salesforce/` | Salesforce DX project: custom objects, validation rules, Apex service classes, Apex REST API, triggers, a Lightning web component for the back office, tests, seed data |
 | `storefront/` | Next.js 16 storefront (App Router, Cache Components, Tailwind v4): catalogue, ways to earn, magic-link sign-in, cart, points checkout, orders |
 | `docs/setup-vercel.md` | Resend, Turnstile and Vercel setup for a live deployment |
 | `docs/prd.md` | Product requirements |
@@ -38,6 +38,7 @@ Live at [points-shop.vercel.app](https://points-shop.vercel.app).
 | 4 Fulfilment (details, private resume upload, on-site booking, Flows) | Done: order status Flows active |
 | 5 Agentforce concierge | Done: agent v2 active, called from the storefront chat through Apex |
 | 6 Launch | Done: deployed to production with bot protection and email limits |
+| 7 Back office | Done: `walletLedger` Lightning web component on the Wallet record page (balance, totals, filterable ledger, permission-gated adjustments); 106 Apex tests pass, 94% org-wide coverage; 8 Jest tests (19 December 2026) |
 
 ## Run the storefront locally
 
@@ -66,6 +67,7 @@ npm run deploy
 sf org assign permset --name Shop_Admin
 npm run seed
 npm run test
+npm run test:lwc   # Jest tests for the Lightning web component
 ```
 
 ## How points stay correct

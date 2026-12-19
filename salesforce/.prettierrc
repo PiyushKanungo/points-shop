@@ -9,6 +9,12 @@
       "options": {
         "parser": "apex-anonymous"
       }
+    },
+    {
+      "files": "**/lwc/**/*.html",
+      "options": {
+        "parser": "lwc"
+      }
     }
   ]
 }
