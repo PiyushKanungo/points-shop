@@ -1,17 +1,24 @@
 @import "tailwindcss";
 
+/*
+  Ink on warm paper. One signal colour, the trail, used only for points and
+  the route. Buttons are ink, not orange, so the points are what stand out.
+*/
 :root {
-  --paper: #faf7f2;
-  --card: #ffffff;
-  --ink: #2b2622;
-  --muted: #6b6157;
-  --line: #ece4d8;
-  --accent: #c2410c;
-  --accent-ink: #ffffff;
-  --accent-soft: #fff1e8;
-  --good: #15803d;
-  --good-soft: #ecfdf3;
-  --warn-soft: #fef3c7;
+  --paper: #f3efe7;
+  --card: #fbf9f5;
+  --ink: #1c1a17;
+  --muted: #625b51;
+  --line: #ddd5c7;
+  --trail: #b23c19;
+  --trail-soft: #f4e3d9;
+  --accent: var(--ink);
+  --accent-ink: #fbf9f5;
+  --accent-soft: #e9e3d8;
+  --good: #2f6b3a;
+  --good-soft: #e3ecdf;
+  --warn-soft: #f3e6c4;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @theme inline {
@@ -20,6 +27,8 @@
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
+  --color-trail: var(--trail);
+  --color-trail-soft: var(--trail-soft);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
@@ -28,44 +37,126 @@
   --color-warn-soft: var(--warn-soft);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-familjen), var(--font-geist-sans);
 }
 
 body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
+  line-height: 1.55;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
 a {
   text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
 }
 
 :focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 6px;
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Every page renders one root element. It gets the reading width unless it opts out with .bleed.
+   In the components layer, so a page's own max-w-* utility still wins. */
+@layer components {
+  .page-main > :not(.bleed) {
+    margin-inline: auto;
+    max-width: 64rem;
+    padding: 2.5rem 1.25rem 4rem;
+  }
+  @media (min-width: 640px) {
+    .page-main > :not(.bleed) {
+      padding: 3.5rem 1.5rem 5rem;
+    }
+  }
+}
+
+.num {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.02em;
 }
 
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-[0.95rem] font-medium disabled:cursor-not-allowed disabled:opacity-50;
+  transition:
+    background-color 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out),
+    transform 120ms var(--ease-out);
+  &:not(:disabled):active {
+    transform: scale(0.97);
+  }
 }
 
 @utility btn-primary {
-  @apply btn bg-accent text-accent-ink hover:bg-[#9a3412];
+  @apply btn bg-ink text-accent-ink;
+  @media (hover: hover) and (pointer: fine) {
+    &:not(:disabled):hover {
+      background: #3a3631;
+    }
+  }
 }
 
 @utility btn-ghost {
-  @apply btn border border-line bg-card text-ink hover:bg-paper;
+  @apply btn bg-transparent text-ink;
+  box-shadow: inset 0 0 0 1px var(--line);
+  @media (hover: hover) and (pointer: fine) {
+    &:not(:disabled):hover {
+      background: var(--card);
+      box-shadow: inset 0 0 0 1px #c3b8a6;
+    }
+  }
 }
 
 @utility card {
-  @apply rounded-2xl border border-line bg-card;
+  @apply rounded-xl bg-card;
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 
 @utility field {
-  @apply w-full rounded-lg border border-line bg-card px-3 py-2.5 text-base text-ink placeholder:text-muted focus:border-accent focus:outline-none;
+  @apply w-full rounded-lg border border-line bg-card px-3 py-2.5 text-base text-ink placeholder:text-muted focus:border-ink focus:outline-none;
 }
 
 @utility pill {
-  @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold;
+  @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
+}
+
+/* The route on the home page draws once, left to right. Reduced motion shows it finished. */
+@media (prefers-reduced-motion: no-preference) {
+  .route-line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: route-draw 1400ms var(--ease-out) 150ms forwards;
+  }
+  .route-stop {
+    opacity: 0;
+    animation: route-stop 320ms var(--ease-out) forwards;
+    animation-delay: calc(300ms + var(--at) * 1100ms);
+  }
+}
+@keyframes route-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes route-stop {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }

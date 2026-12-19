@@ -97,7 +97,7 @@ export default function HowItsBuiltPage() {
         <ol className="flex flex-wrap items-center gap-2 text-sm">
           {LIFECYCLE.map((status, i) => (
             <li key={status} className="flex items-center gap-2">
-              <span className="pill bg-accent-soft px-3 py-1 text-accent">{status}</span>
+              <span className="pill bg-card px-3 py-1 text-ink ring-1 ring-line">{status}</span>
               {i < LIFECYCLE.length - 1 && <span aria-hidden>→</span>}
             </li>
           ))}

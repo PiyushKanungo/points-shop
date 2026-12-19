@@ -2,7 +2,7 @@ import type { OrderStatus as Status } from "@/lib/backend/types";
 
 const STYLES: Record<Status, string> = {
   "Awaiting Details": "bg-warn-soft text-[#92400e]",
-  "In Progress": "bg-accent-soft text-accent",
+  "In Progress": "bg-trail-soft text-trail",
   Delivered: "bg-good-soft text-good",
   Cancelled: "bg-line text-muted",
 };

@@ -50,7 +50,7 @@ async function Orders({ searchParams }: Pick<PageProps<"/orders">, "searchParams
                   </p>
                   <p className="text-sm text-muted">
                     {new Date(order.createdAt).toLocaleDateString("en-IN", { dateStyle: "medium" })} ·{" "}
-                    {order.pointsSpent} pts
+                    {order.pointsSpent} points
                   </p>
                 </div>
                 <OrderStatus status={order.status} />

@@ -82,7 +82,7 @@ export function SignInForm({ siteKey }: { siteKey: string }) {
         <Turnstile siteKey={siteKey} onSuccess={setToken} onExpire={() => setToken(null)} options={{ size: "flexible" }} />
       )}
       {error && (
-        <p role="alert" className="text-sm text-accent">
+        <p role="alert" className="text-sm text-trail">
           {error}
         </p>
       )}

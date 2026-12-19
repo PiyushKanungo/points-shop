@@ -69,7 +69,7 @@ export function VerifySignIn() {
     <div className="card space-y-4 p-6">
       <p className="text-muted">One more click and you&apos;re in.</p>
       {error && (
-        <p role="alert" className="text-sm text-accent">
+        <p role="alert" className="text-sm text-trail">
           {error}{" "}
           <Link href="/signin" className="font-semibold underline">
             Get a new link

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Familjen_Grotesk, Geist, Geist_Mono } from "next/font/google";
 import { Suspense } from "react";
 import { ConciergePanel } from "@/components/ConciergePanel";
 import { ExploreTracker } from "@/components/ExploreTracker";
@@ -9,6 +9,7 @@ import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const familjen = Familjen_Grotesk({ variable: "--font-familjen", subsets: ["latin"] });
 
 const siteUrl = process.env.SITE_URL || "http://localhost:3000";
 
@@ -22,13 +23,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${familjen.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 btn-primary">
           Skip to content
         </a>
         <Header />
-        <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
+        <main id="main" className="page-main w-full flex-1">
           {children}
         </main>
         <Footer githubUrl={process.env.GITHUB_URL} bmacUrl={process.env.BMAC_URL} />

@@ -145,7 +145,7 @@ export function ConciergePanel() {
         onClick={() => (open ? close() : setOpen(true))}
         aria-expanded={open}
         aria-controls="concierge"
-        className="btn-primary rounded-full px-5 py-3 shadow-lg"
+        className="btn-primary rounded-full px-5 py-3 shadow-[0_0_0_1px_rgb(251_249_245/0.3),0_8px_24px_rgb(0_0_0/0.18)]"
       >
         {open ? "Close chat" : "Ask the concierge"}
       </button>

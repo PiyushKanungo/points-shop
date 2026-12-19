@@ -29,13 +29,13 @@ test("a visitor signs in, earns 100 points and orders an SFCC answer", async ({ 
 
   await page.goto(await latestMagicLink(email));
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByLabel("Your points balance")).toHaveText("50 pts");
+  await expect(page.getByLabel("Your points balance")).toHaveText("50 points");
 
   // Explore: three pages including How it's built.
   await page.goto("/services/career-chat");
   await page.goto("/cart");
   await page.goto("/how-its-built");
-  await expect(page.getByLabel("Your points balance")).toHaveText("80 pts");
+  await expect(page.getByLabel("Your points balance")).toHaveText("80 points");
 
   // LinkedIn honour task (the LinkedIn tab it opens is closed).
   await page.goto("/");
@@ -46,10 +46,10 @@ test("a visitor signs in, earns 100 points and orders an SFCC answer", async ({ 
     .getByRole("button", { name: "Open LinkedIn" })
     .click();
   await (await popup).close();
-  await expect(page.getByLabel("Your points balance")).toHaveText("100 pts");
+  await expect(page.getByLabel("Your points balance")).toHaveText("100 points");
 
   await page
-    .getByRole("article")
+    .getByRole("listitem")
     .filter({ hasText: "Ask an SFCC developer" })
     .getByRole("button", { name: "Add to cart" })
     .click();
@@ -59,5 +59,5 @@ test("a visitor signs in, earns 100 points and orders an SFCC answer", async ({ 
   await expect(page).toHaveURL(/\/orders\?placed=1/);
   await expect(page.getByText("Order placed.")).toBeVisible();
   await expect(page.getByText("Awaiting Details")).toBeVisible();
-  await expect(page.getByLabel("Your points balance")).toHaveText("0 pts");
+  await expect(page.getByLabel("Your points balance")).toHaveText("0 points");
 });

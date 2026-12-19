@@ -32,7 +32,7 @@ async function Account() {
         </div>
         <div className="card p-5">
           <p className="text-sm text-muted">Balance</p>
-          <p className="text-3xl font-bold text-accent">{wallet.balance} pts</p>
+          <p className="text-3xl"><span className="num text-trail">{wallet.balance}</span> points</p>
         </div>
       </div>
       <div className="card space-y-2 p-5">

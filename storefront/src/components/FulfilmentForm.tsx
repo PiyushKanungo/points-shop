@@ -131,7 +131,7 @@ export function FulfilmentForm({
           </button>
         </div>
         {error && (
-          <p role="alert" className="text-sm text-accent">
+          <p role="alert" className="text-sm text-trail">
             {error}
           </p>
         )}
@@ -156,7 +156,7 @@ export function FulfilmentForm({
           {busy ? "Uploading…" : "Upload resume"}
         </button>
         {error && (
-          <p role="alert" className="text-sm text-accent">
+          <p role="alert" className="text-sm text-trail">
             {error}
           </p>
         )}
@@ -189,7 +189,7 @@ export function FulfilmentForm({
         {busy ? "Sending…" : "Request this time"}
       </button>
       {error && (
-        <p role="alert" className="text-sm text-accent">
+        <p role="alert" className="text-sm text-trail">
           {error}
         </p>
       )}

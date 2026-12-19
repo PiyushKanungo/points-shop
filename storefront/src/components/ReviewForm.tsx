@@ -83,7 +83,7 @@ export function ReviewForm({ orderId }: { orderId: string }) {
         {busy ? "Saving…" : "Send review"}
       </button>
       {error && (
-        <p role="alert" className="text-sm text-accent">
+        <p role="alert" className="text-sm text-trail">
           {error}
         </p>
       )}

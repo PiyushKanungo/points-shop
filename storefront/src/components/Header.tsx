@@ -49,44 +49,46 @@ export function Header() {
     router.refresh();
   }
 
+  const link = "rounded-full px-3 py-2 text-[0.95rem] text-ink/80 transition-colors hover:text-ink";
+
   return (
-    <header className="border-b border-line bg-card/80 backdrop-blur">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <Link href="/" className="flex items-center gap-2 text-lg font-bold tracking-tight">
-          <span aria-hidden className="grid h-8 w-8 place-items-center rounded-lg bg-accent text-sm text-accent-ink">
-            P
-          </span>
+    <header>
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-4 sm:px-8">
+        <Link href="/" rel="home" className="font-display text-lg font-medium tracking-tight">
           Piyush&apos;s Points Shop
         </Link>
-        <nav aria-label="Main" className="flex flex-wrap items-center gap-1 text-sm sm:gap-2">
-          <Link href="/how-its-built" className="rounded-md px-2 py-1.5 hover:bg-paper">
+        <nav aria-label="Main" className="-mr-3 flex flex-wrap items-center gap-x-1">
+          <Link href="/how-its-built" className={link}>
             How it&apos;s built
           </Link>
           {info?.signedIn && (
             <>
-              <Link href="/orders" className="rounded-md px-2 py-1.5 hover:bg-paper">
+              <Link href="/orders" className={link}>
                 Orders
               </Link>
-              <Link href="/account" className="rounded-md px-2 py-1.5 hover:bg-paper">
+              <Link href="/account" className={link}>
                 Account
               </Link>
             </>
           )}
-          <Link href="/cart" className="rounded-md px-2 py-1.5 hover:bg-paper">
+          <Link href="/cart" className={link}>
             Cart{info && info.cartCount > 0 ? ` (${info.cartCount})` : ""}
           </Link>
           {info?.signedIn ? (
             <>
-              <span className="pill bg-accent-soft text-accent" aria-label="Your points balance">
-                {typeof info.balance === "number" ? `${info.balance} pts` : "– pts"}
-              </span>
-              <button type="button" onClick={signOut} className="rounded-md px-2 py-1.5 text-muted hover:bg-paper">
+              <Link href="/account" className="px-3 py-2 text-[0.95rem]" aria-label="Your points balance">
+                <span className="num font-medium text-trail">
+                  {typeof info.balance === "number" ? info.balance : "–"}
+                </span>{" "}
+                points
+              </Link>
+              <button type="button" onClick={signOut} className={link}>
                 Sign out
               </button>
             </>
           ) : (
             info && (
-              <Link href="/signin" className="btn-primary px-3 py-1.5">
+              <Link href="/signin" className="btn-ghost ml-2 min-h-10 px-4 py-2">
                 Sign in
               </Link>
             )

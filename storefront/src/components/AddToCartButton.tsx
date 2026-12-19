@@ -34,18 +34,18 @@ export function AddToCartButton({ slug }: { slug: string }) {
   if (state === "added") {
     return (
       <a href="/cart" className="btn-ghost">
-        In your cart → view
+        In your cart: view
       </a>
     );
   }
 
   return (
-    <span className="flex flex-col items-end gap-1">
+    <span className="flex flex-col items-start gap-1 sm:items-end">
       <button type="button" className="btn-primary" onClick={add} disabled={state === "busy"}>
         {state === "busy" ? "Adding…" : "Add to cart"}
       </button>
       {error && (
-        <span role="alert" className="text-xs text-accent">
+        <span role="alert" className="text-xs text-trail">
           {error}
         </span>
       )}

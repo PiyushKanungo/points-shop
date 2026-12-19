@@ -34,13 +34,13 @@ export function EarnPanel({ tasks }: { tasks: Task[] }) {
 
   function action(task: Task) {
     const done = (session?.taskCounts?.[task.key] ?? 0) >= task.maxPerWallet;
-    if (done) return <span className="pill bg-good-soft text-good">Done</span>;
+    if (done) return <span className="text-sm font-medium text-good">Done</span>;
     if (task.key === "explore") return <span className="text-xs text-muted">Happens as you browse</span>;
     if (task.verification === "System") return <span className="text-xs text-muted">When you sign in</span>;
     if (task.verification === "Review") return <span className="text-xs text-muted">After a delivery</span>;
     if (task.verification === "Referral") {
       return signedIn ? (
-        <Link href="/account" className="text-sm font-semibold text-accent underline">
+        <Link href="/account" className="text-sm font-medium underline">
           Get your link
         </Link>
       ) : (
@@ -49,14 +49,14 @@ export function EarnPanel({ tasks }: { tasks: Task[] }) {
     }
     if (!signedIn) {
       return (
-        <Link href="/signin" className="text-sm font-semibold text-accent underline">
+        <Link href="/signin" className="text-sm font-medium underline">
           Sign in to earn
         </Link>
       );
     }
     if (FORM_LINKS[task.key]) {
       return (
-        <Link href={FORM_LINKS[task.key]} className="btn-ghost px-3 py-1.5">
+        <Link href={FORM_LINKS[task.key]} className="btn-ghost min-h-9 px-4 py-1.5 text-sm">
           Write it
         </Link>
       );
@@ -64,7 +64,7 @@ export function EarnPanel({ tasks }: { tasks: Task[] }) {
     return (
       <button
         type="button"
-        className="btn-ghost px-3 py-1.5"
+        className="btn-ghost min-h-9 px-4 py-1.5 text-sm"
         onClick={() => completeHonour(task)}
         disabled={busy === task.key}
       >
@@ -74,21 +74,23 @@ export function EarnPanel({ tasks }: { tasks: Task[] }) {
   }
 
   return (
-    <div className="space-y-3">
-      <ul className="card divide-y divide-line">
+    <div>
+      <ul>
         {tasks.map((task) => (
-          <li key={task.key} className="flex flex-wrap items-center justify-between gap-3 p-4">
-            <div className="min-w-0 flex-1">
-              <p className="font-medium">
-                {task.name} <span className="text-accent">+{task.points}</span>
-              </p>
-              <p className="text-sm text-muted">{task.description}</p>
+          <li
+            key={task.key}
+            className="grid grid-cols-[3.5rem_minmax(0,1fr)] items-baseline gap-x-4 gap-y-2 border-t border-line py-5 first:border-t-0 first:pt-0 sm:grid-cols-[3.5rem_minmax(0,1fr)_auto]"
+          >
+            <span className="num text-2xl text-trail">+{task.points}</span>
+            <div className="min-w-0">
+              <p className="font-medium">{task.name}</p>
+              {task.description && <p className="text-sm text-muted">{task.description}</p>}
             </div>
-            {action(task)}
+            <div className="col-start-2 sm:col-start-auto sm:justify-self-end">{action(task)}</div>
           </li>
         ))}
       </ul>
-      <p role="status" aria-live="polite" className="min-h-5 text-sm text-good">
+      <p role="status" aria-live="polite" className="min-h-5 pt-2 text-sm text-good">
         {message}
       </p>
     </div>
