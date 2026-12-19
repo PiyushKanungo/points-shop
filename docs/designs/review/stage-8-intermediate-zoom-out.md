@@ -1,7 +1,7 @@
 # Stage 8: Intermediate Zoom Out Review
 
-**Target:** `docs/designs/points_shop_v1.md` (lines 1–1024)
-**Context:** `docs/prd.md`, `zoom_out_report.md`, `comprehension_report.md`, `critic_report.md`
+**Target:** `docs/designs/points-shop-v1.md` (lines 1–1024)
+**Context:** `docs/prd.md`, `stage-5-zoom-out.md`, `stage-6-comprehension.md`, `stage-7-critic.md`
 
 | Reviewer | Status |
 | --- | --- |

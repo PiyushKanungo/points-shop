@@ -1,6 +1,6 @@
 # Stage 5: Initial Zoom Out Review
 
-**Target:** `docs/designs/points_shop_v1.md` (lines 1–1024)
+**Target:** `docs/designs/points-shop-v1.md` (lines 1–1024)
 **GoldfishContext:** `docs/prd.md`
 
 ## Reviewer Status

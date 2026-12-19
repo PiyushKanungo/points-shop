@@ -761,7 +761,7 @@ These choices are fixed now; each milestone gets its own implementation plan.
 *   [Email Functionality Restrictions for Trial Orgs and Developer Edition Orgs](https://help.salesforce.com/s/articleView?id=004633792&language=en_US&type=1)
 *   [Developer Edition with Agentforce and Data Cloud](https://help.salesforce.com/s/articleView?language=en_US&id=xcloud.overview_developer_edition_agentforce_datacloud.htm&type=5)
 *   [Agent API: Get Started](https://developer.salesforce.com/docs/ai/agentforce/guide/agent-api-get-started.html)
-*   Review record: `consolidated_review_report.md`, `goldfish_review_report.md`
+*   Review record: [`review/consolidated-review.md`](review/consolidated-review.md), [`review/goldfish-annotated-review.md`](review/goldfish-annotated-review.md)
 
 ## Future Improvements
 

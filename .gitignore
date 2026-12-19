@@ -19,3 +19,6 @@ tests/apex/
 Thumbs.db
 .vscode/
 .idea/
+
+# Local tool settings
+.claude/

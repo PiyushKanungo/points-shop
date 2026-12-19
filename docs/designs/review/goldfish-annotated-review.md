@@ -1,7 +1,7 @@
 # Goldfish Annotated Review Report
 
-**Target:** `docs/designs/points_shop_v1.md` (full file)
-**Source findings:** `consolidated_review_report.md` (actions A1–A22) and the five stage reports
+**Target:** `docs/designs/points-shop-v1.md` (full file)
+**Source findings:** `consolidated-review.md` (actions A1–A22) and the five stage reports
 **Author decision (2026-11-12):** "Apply all A1–A22" (auto accept)
 
 ## Classification

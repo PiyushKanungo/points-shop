@@ -1,6 +1,6 @@
 # Stage 7: Critic Review
 
-**Target:** `docs/designs/points_shop_v1.md` (FeatureRange, lines 1–645)
+**Target:** `docs/designs/points-shop-v1.md` (FeatureRange, lines 1–645)
 **Standards:** feature-spec-standard (design, structural); style persona only
 **GoldfishContext:** `docs/prd.md`
 

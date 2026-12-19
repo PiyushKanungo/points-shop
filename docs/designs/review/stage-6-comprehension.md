@@ -1,6 +1,6 @@
 # Stage 6: Comprehension Test
 
-**Target:** `docs/designs/points_shop_v1.md` (FeatureRange 1–645, DetailedRange 646–1024), read alone.
+**Target:** `docs/designs/points-shop-v1.md` (FeatureRange 1–645, DetailedRange 646–1024), read alone.
 **Reviewer:** `egm-comprehension` — completed. No Blockers, 7 Major, 9 Nit.
 
 **What this proposes**

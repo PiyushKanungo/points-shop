@@ -1,16 +1,16 @@
 # Consolidated Review Report: Points Shop v1
 
-**Target:** `docs/designs/points_shop_v1.md` (1,024 lines)
+**Target:** `docs/designs/points-shop-v1.md` (1,024 lines)
 **Mode:** Consolidated, all five stages, no checkpoints
 **Date:** 2026-11-12
 
 | Stage | Report | Reviewers | Blocker / Major / Nit |
 | --- | --- | --- | --- |
-| 5 Initial Zoom Out | `zoom_out_report.md` | zoom-out, inventive-catalyst | 0 / 10 / 6 |
-| 6 Comprehension | `comprehension_report.md` | comprehension | 0 / 7 / 9 |
-| 7 Critic | `critic_report.md` | design, structural, style | 1 / 18 / 32 |
-| 8 Intermediate Zoom Out | `intermediate_zoom_out_report.md` | zoom-out | 1 / 8 / 6 |
-| 9 Implementation Readiness | `implementation_readiness_report.md` | implementation-readiness, codebase-details, style | 5 / 21 / ~25 (after dedupe) |
+| 5 Initial Zoom Out | `stage-5-zoom-out.md` | zoom-out, inventive-catalyst | 0 / 10 / 6 |
+| 6 Comprehension | `stage-6-comprehension.md` | comprehension | 0 / 7 / 9 |
+| 7 Critic | `stage-7-critic.md` | design, structural, style | 1 / 18 / 32 |
+| 8 Intermediate Zoom Out | `stage-8-intermediate-zoom-out.md` | zoom-out | 1 / 8 / 6 |
+| 9 Implementation Readiness | `stage-9-implementation-readiness.md` | implementation-readiness, codebase-details, style | 5 / 21 / ~25 (after dedupe) |
 
 All 11 reviewer runs completed; none failed.
 

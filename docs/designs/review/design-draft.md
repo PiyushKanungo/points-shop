@@ -659,7 +659,7 @@ repository root.
 2.  **`.gitignore`** (Create) — Ignores `node_modules`, `.next`, `.env*.local`,
     `.sf`, `.sfdx`, coverage and Playwright reports.
 3.  **`docs/prd.md`** (Exists) — Local copy of the PRD; unchanged.
-4.  **`docs/designs/points_shop_v1.md`** (Create) — The approved version of
+4.  **`docs/designs/points-shop-v1.md`** (Create) — The approved version of
     this design.
 5.  **`docs/setup-org.md`** (Create) — Sign up for Developer Edition with
     Agentforce, install the Salesforce CLI, authorise the org, deploy, assign

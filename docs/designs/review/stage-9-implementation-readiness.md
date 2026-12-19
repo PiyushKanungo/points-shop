@@ -1,6 +1,6 @@
 # Stage 9: Implementation Readiness Test
 
-**Target:** `docs/designs/points_shop_v1.md` (DetailedRange, lines 646–1024)
+**Target:** `docs/designs/points-shop-v1.md` (DetailedRange, lines 646–1024)
 **Standard:** implementation-readiness-standard (readiness, codebase details); style persona only
 
 ## Reviewer Status
