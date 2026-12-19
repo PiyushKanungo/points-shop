@@ -22,7 +22,9 @@ export const metadata: Metadata = {
   },
   title: { default: "Piyush's Points Shop", template: "%s · Piyush's Points Shop" },
   description:
-    "Earn points by saying hi, spend them on real SFCC help from Piyush: questions, resume reviews, career chats and mock interviews.",
+    "Earn points by saying hi, spend them on real SFCC help from Piyush Kanungo, a Salesforce B2C Commerce developer: questions, resume reviews, career chats and mock interviews.",
+  authors: [{ name: "Piyush Kanungo", url: "https://piyush-kanungo-portfolio.vercel.app/" }],
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

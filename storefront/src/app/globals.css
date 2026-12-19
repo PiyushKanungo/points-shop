@@ -40,6 +40,14 @@
   --font-display: var(--font-familjen), var(--font-geist-sans);
 }
 
+/*
+  Up to 1536px wide the page is laid out at the browser's normal text size. Past that, the root
+  size grows with the screen to 125%, so type and spacing scale together on large monitors.
+*/
+html {
+  font-size: clamp(100%, calc(100% + (100vw - 1536px) / 100), 125%);
+}
+
 body {
   background: var(--paper);
   color: var(--ink);
@@ -80,6 +88,17 @@ a {
       padding: 3.5rem 1.5rem 5rem;
     }
   }
+}
+
+/*
+  The home page's content width: 72rem on laptops (as before), widening to 78% of the screen on
+  large monitors so the layout fills them. Paragraphs keep their own ch-based widths.
+*/
+@utility page-wrap {
+  width: 100%;
+  margin-inline: auto;
+  max-width: min(max(72rem, 78vw), 2000px);
+  padding-inline: clamp(1.25rem, 2.2vw, 4rem);
 }
 
 .num {

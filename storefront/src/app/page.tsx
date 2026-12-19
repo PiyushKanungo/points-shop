@@ -35,7 +35,7 @@ export default async function HomePage() {
       <RefCapture />
 
       {/* Opening: the offer, the next step, and the route from signing in to each thing you can buy. */}
-      <section className="mx-auto max-w-6xl px-5 pb-16 pt-10 sm:px-8 sm:pt-16 md:pb-24">
+      <section className="page-wrap pb-16 pt-10 sm:pt-16 md:pb-24">
         <div className="grid gap-8 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:items-end">
           <h1 className="text-[clamp(2.6rem,7vw,5.75rem)] leading-[0.98]">Real SFCC help, paid for in points.</h1>
           <div className="space-y-6 md:pb-2">
@@ -53,7 +53,7 @@ export default async function HomePage() {
 
       {/* What the points buy: one row per offering, priced on a shared column. */}
       <section id="buy" aria-labelledby="buy-heading" className="scroll-mt-6 bg-card py-16 sm:py-24">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        <div className="page-wrap">
           <h2 id="buy-heading" className="text-[clamp(2rem,4vw,3.25rem)] leading-none">
             What your points buy
           </h2>
@@ -88,7 +88,7 @@ export default async function HomePage() {
 
       {/* Ways to earn: the arithmetic on the left, the tasks on the right. */}
       <section id="earn" aria-labelledby="earn-heading" className="scroll-mt-6 py-16 sm:py-24">
-        <div className="mx-auto grid max-w-6xl gap-10 px-5 sm:px-8 md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] md:gap-16">
+        <div className="page-wrap grid gap-10 md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] md:gap-16">
           <div className="space-y-5 md:sticky md:top-8 md:self-start">
             <h2 id="earn-heading" className="text-[clamp(2rem,4vw,3.25rem)] leading-none">
               Ways to earn
@@ -116,7 +116,7 @@ export default async function HomePage() {
 
       {/* After checkout: the three order statuses, in the words of what happens. */}
       <section aria-labelledby="after-heading" className="bg-ink py-16 text-paper sm:py-24">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        <div className="page-wrap">
           <h2 id="after-heading" className="max-w-[18ch] text-[clamp(2rem,4vw,3.25rem)] leading-none">
             After you check out
           </h2>
@@ -145,7 +145,7 @@ export default async function HomePage() {
 
       {/* The rules, each one a fact from the catalogue. */}
       <section aria-labelledby="rules-heading" className="py-16 sm:py-24">
-        <div className="mx-auto grid max-w-6xl gap-10 px-5 sm:px-8 md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] md:gap-16">
+        <div className="page-wrap grid gap-10 md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] md:gap-16">
           <h2 id="rules-heading" className="text-[clamp(2rem,4vw,3.25rem)] leading-none">
             The rules
           </h2>
@@ -185,7 +185,7 @@ export default async function HomePage() {
 
       {/* Who does the work, and how the shop itself is built. */}
       <section aria-label="About the shop" className="border-t border-line py-16 sm:py-24">
-        <div className="mx-auto grid max-w-6xl gap-12 px-5 sm:px-8 md:grid-cols-2 md:gap-16">
+        <div className="page-wrap grid gap-12 md:grid-cols-2 md:gap-16">
           <div className="space-y-4">
             <h2 className="text-3xl">Who answers</h2>
             <p className="max-w-[48ch] text-ink/85">
@@ -211,7 +211,7 @@ export default async function HomePage() {
 
       {/* The next step, with the first thing it gets you. */}
       <section aria-labelledby="next-heading" className="bg-trail-soft py-16 sm:py-24">
-        <div className="mx-auto flex max-w-6xl flex-col items-center space-y-10 px-5 text-center sm:px-8">
+        <div className="page-wrap flex flex-col items-center space-y-10 text-center">
           {firstOrderReachable ? (
             <div className="flex flex-col items-center space-y-8">
               <h2 id="next-heading" className="text-[clamp(2rem,4vw,3.25rem)] leading-none">
