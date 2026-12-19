@@ -25,6 +25,8 @@ export const metadata: Metadata = {
     "Earn points by saying hi, spend them on real SFCC help from Piyush Kanungo, a Salesforce B2C Commerce developer: questions, resume reviews, career chats and mock interviews.",
   authors: [{ name: "Piyush Kanungo", url: "https://piyush-kanungo-portfolio.vercel.app/" }],
   twitter: { card: "summary_large_image" },
+  // Google Search Console ownership check for https://points-shop.vercel.app/
+  verification: { google: "R5F0b-OC-qP1KDTLUzoGL8QhvZ_FJM-RvT9cpjXgHTo" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
