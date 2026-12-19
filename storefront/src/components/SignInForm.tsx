@@ -79,7 +79,12 @@ export function SignInForm({ siteKey }: { siteKey: string }) {
         />
       </div>
       {isRealTurnstileKey(siteKey) && (
-        <Turnstile siteKey={siteKey} onSuccess={setToken} onExpire={() => setToken(null)} options={{ size: "flexible" }} />
+        <Turnstile
+          siteKey={siteKey}
+          onSuccess={setToken}
+          onExpire={() => setToken(null)}
+          options={{ size: "flexible" }}
+        />
       )}
       {error && (
         <p role="alert" className="text-sm text-trail">

@@ -25,7 +25,9 @@ async function OfferingDetails({ params }: Pick<PageProps<"/services/[slug]">, "
     <article className="card space-y-5 p-6 sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h1 className="text-3xl font-bold tracking-tight">{offering.name}</h1>
-        <p className="num shrink-0 text-trail"><span className="text-4xl">{offering.pointsPrice}</span> <span className="text-base text-muted">points</span></p>
+        <p className="num shrink-0 text-trail">
+          <span className="text-4xl">{offering.pointsPrice}</span> <span className="text-base text-muted">points</span>
+        </p>
       </div>
       <p className="text-lg text-muted">{offering.description}</p>
       <dl className="grid gap-3 text-sm sm:grid-cols-2">

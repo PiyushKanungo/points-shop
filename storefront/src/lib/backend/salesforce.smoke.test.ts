@@ -24,21 +24,31 @@ describe.skipIf(!enabled)("Salesforce API smoke test", () => {
     const catalog = await api.getCatalog();
     expect(catalog.offerings.length).toBeGreaterThan(0);
     expect(catalog.offerings[0]).toEqual(
-      expect.objectContaining({ slug: expect.any(String), pointsPrice: expect.any(Number), fulfilmentType: expect.any(String) }),
+      expect.objectContaining({
+        slug: expect.any(String),
+        pointsPrice: expect.any(Number),
+        fulfilmentType: expect.any(String),
+      }),
     );
-    expect(catalog.tasks[0]).toEqual(expect.objectContaining({ key: expect.any(String), maxPerWallet: expect.any(Number) }));
+    expect(catalog.tasks[0]).toEqual(
+      expect.objectContaining({ key: expect.any(String), maxPerWallet: expect.any(Number) }),
+    );
 
     const email = `piyush+smoke-${crypto.randomUUID()}@example.com`;
     const { wallet, isNew } = await api.verifySignIn(email, Date.now());
     expect(isNew).toBe(true);
-    expect(wallet).toEqual(expect.objectContaining({ id: expect.any(String), balance: 50, referralCode: expect.any(String) }));
+    expect(wallet).toEqual(
+      expect.objectContaining({ id: expect.any(String), balance: 50, referralCode: expect.any(String) }),
+    );
     expect(wallet.taskCounts.signup).toBe(1);
 
     const task = await api.completeTask(wallet.id, "explore");
     expect(task).toEqual({ pointsAwarded: 30, replay: false, balance: 80 });
 
     const again = await api.getWallet(wallet.id);
-    expect(again.recentEntries[0]).toEqual(expect.objectContaining({ amount: expect.any(Number), entryType: expect.any(String) }));
+    expect(again.recentEntries[0]).toEqual(
+      expect.objectContaining({ amount: expect.any(Number), entryType: expect.any(String) }),
+    );
 
     expect(await api.listOrders(wallet.id)).toEqual([]);
     await expect(api.checkout(wallet.id, crypto.randomUUID(), ["mock-interview"])).rejects.toMatchObject({

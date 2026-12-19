@@ -68,9 +68,7 @@ export function getEnv(): Env {
   }
   const env = result.data;
   const siteUrl =
-    env.VERCEL_ENV === "preview" && env.VERCEL_BRANCH_URL
-      ? `https://${env.VERCEL_BRANCH_URL}`
-      : env.SITE_URL;
+    env.VERCEL_ENV === "preview" && env.VERCEL_BRANCH_URL ? `https://${env.VERCEL_BRANCH_URL}` : env.SITE_URL;
   cached = { ...env, siteUrl: siteUrl.replace(/\/$/, "") };
   return cached;
 }

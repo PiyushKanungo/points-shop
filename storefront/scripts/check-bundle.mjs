@@ -20,7 +20,13 @@ const TEST_VALUES = {
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
 };
 
-const SECRET_KEYS = ["SESSION_SECRET", "MAGIC_LINK_SECRET", "TURNSTILE_SECRET_KEY", "RESEND_API_KEY", "SF_CLIENT_SECRET"];
+const SECRET_KEYS = [
+  "SESSION_SECRET",
+  "MAGIC_LINK_SECRET",
+  "TURNSTILE_SECRET_KEY",
+  "RESEND_API_KEY",
+  "SF_CLIENT_SECRET",
+];
 const TOKEN_PATTERN = /00D[A-Za-z0-9]{12,15}![A-Za-z0-9._]+/;
 
 const env = process.argv.includes("--build") ? { ...process.env, ...TEST_VALUES } : process.env;
@@ -52,7 +58,8 @@ for (const file of files) {
   for (const [label, value] of needles) {
     if (text.includes(value)) problems.push(`${label} found in ${path.relative(process.cwd(), file)}`);
   }
-  if (TOKEN_PATTERN.test(text)) problems.push(`Salesforce access token pattern found in ${path.relative(process.cwd(), file)}`);
+  if (TOKEN_PATTERN.test(text))
+    problems.push(`Salesforce access token pattern found in ${path.relative(process.cwd(), file)}`);
 }
 
 if (problems.length > 0) {

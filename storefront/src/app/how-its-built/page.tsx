@@ -23,37 +23,78 @@ function ArchitectureDiagram() {
     <svg viewBox="0 0 720 300" role="img" aria-labelledby="arch-title arch-desc" className="h-auto w-full">
       <title id="arch-title">System architecture</title>
       <desc id="arch-desc">
-        The browser talks only to the Next.js storefront on Vercel. The storefront server calls Salesforce through
-        Apex REST using OAuth client credentials, and uses Vercel BotID for bot checks. Salesforce Flows send the emails.
+        The browser talks only to the Next.js storefront on Vercel. The storefront server calls Salesforce through Apex
+        REST using OAuth client credentials, and uses Vercel BotID for bot checks. Salesforce Flows send the emails.
       </desc>
       <defs>
-        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <marker
+          id="arrow"
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto-start-reverse"
+        >
           <path d="M0 0 L10 5 L0 10 z" fill="var(--muted)" />
         </marker>
       </defs>
       <g fontFamily="inherit" fontSize="14" fill="var(--ink)">
         <rect x="20" y="115" width="130" height="70" rx="12" fill="var(--card)" stroke="var(--line)" strokeWidth="2" />
-        <text x="85" y="146" textAnchor="middle" fontWeight="600">Browser</text>
-        <text x="85" y="166" textAnchor="middle" fontSize="12" fill="var(--muted)">no credentials</text>
+        <text x="85" y="146" textAnchor="middle" fontWeight="600">
+          Browser
+        </text>
+        <text x="85" y="166" textAnchor="middle" fontSize="12" fill="var(--muted)">
+          no credentials
+        </text>
 
-        <rect x="230" y="95" width="200" height="110" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="2" />
-        <text x="330" y="132" textAnchor="middle" fontWeight="600">Next.js storefront</text>
-        <text x="330" y="152" textAnchor="middle" fontSize="12" fill="var(--muted)">Vercel · pages + /api routes</text>
-        <text x="330" y="172" textAnchor="middle" fontSize="12" fill="var(--muted)">session cookie → wallet ID</text>
+        <rect
+          x="230"
+          y="95"
+          width="200"
+          height="110"
+          rx="12"
+          fill="var(--accent-soft)"
+          stroke="var(--accent)"
+          strokeWidth="2"
+        />
+        <text x="330" y="132" textAnchor="middle" fontWeight="600">
+          Next.js storefront
+        </text>
+        <text x="330" y="152" textAnchor="middle" fontSize="12" fill="var(--muted)">
+          Vercel · pages + /api routes
+        </text>
+        <text x="330" y="172" textAnchor="middle" fontSize="12" fill="var(--muted)">
+          session cookie → wallet ID
+        </text>
 
         <rect x="510" y="70" width="190" height="160" rx="12" fill="var(--card)" stroke="var(--line)" strokeWidth="2" />
-        <text x="605" y="102" textAnchor="middle" fontWeight="600">Salesforce</text>
-        <text x="605" y="126" textAnchor="middle" fontSize="12" fill="var(--muted)">Apex REST /shop/v1</text>
-        <text x="605" y="146" textAnchor="middle" fontSize="12" fill="var(--muted)">LedgerService · Checkout</text>
-        <text x="605" y="166" textAnchor="middle" fontSize="12" fill="var(--muted)">Flows · Agentforce</text>
-        <text x="605" y="186" textAnchor="middle" fontSize="12" fill="var(--muted)">custom objects + rules</text>
+        <text x="605" y="102" textAnchor="middle" fontWeight="600">
+          Salesforce
+        </text>
+        <text x="605" y="126" textAnchor="middle" fontSize="12" fill="var(--muted)">
+          Apex REST /shop/v1
+        </text>
+        <text x="605" y="146" textAnchor="middle" fontSize="12" fill="var(--muted)">
+          LedgerService · Checkout
+        </text>
+        <text x="605" y="166" textAnchor="middle" fontSize="12" fill="var(--muted)">
+          Flows · Agentforce
+        </text>
+        <text x="605" y="186" textAnchor="middle" fontSize="12" fill="var(--muted)">
+          custom objects + rules
+        </text>
 
         <rect x="250" y="235" width="160" height="44" rx="10" fill="var(--card)" stroke="var(--line)" strokeWidth="2" />
-        <text x="330" y="262" textAnchor="middle" fontSize="12">Vercel BotID</text>
+        <text x="330" y="262" textAnchor="middle" fontSize="12">
+          Vercel BotID
+        </text>
 
         <line x1="150" y1="150" x2="226" y2="150" stroke="var(--muted)" strokeWidth="2" markerEnd="url(#arrow)" />
         <line x1="430" y1="150" x2="506" y2="150" stroke="var(--muted)" strokeWidth="2" markerEnd="url(#arrow)" />
-        <text x="468" y="140" textAnchor="middle" fontSize="11" fill="var(--muted)">OAuth</text>
+        <text x="468" y="140" textAnchor="middle" fontSize="11" fill="var(--muted)">
+          OAuth
+        </text>
         <line x1="330" y1="205" x2="330" y2="231" stroke="var(--muted)" strokeWidth="2" markerEnd="url(#arrow)" />
       </g>
     </svg>
@@ -66,13 +107,15 @@ export default function HowItsBuiltPage() {
       <header className="max-w-2xl space-y-3">
         <h1 className="text-4xl font-bold tracking-tight">How it&apos;s built</h1>
         <p className="text-lg text-muted">
-          A small headless commerce system. The storefront is a separate Next.js app; Salesforce holds the data and
-          the rules; an API sits between them, the same shape as a PWA Kit or Storefront Next build on SCAPI.
+          A small headless commerce system. The storefront is a separate Next.js app; Salesforce holds the data and the
+          rules; an API sits between them, the same shape as a PWA Kit or Storefront Next build on SCAPI.
         </p>
       </header>
 
       <section aria-labelledby="arch" className="space-y-4">
-        <h2 id="arch" className="text-2xl font-bold tracking-tight">Architecture</h2>
+        <h2 id="arch" className="text-2xl font-bold tracking-tight">
+          Architecture
+        </h2>
         <div className="card p-4 sm:p-6">
           <ArchitectureDiagram />
         </div>
@@ -82,18 +125,20 @@ export default function HowItsBuiltPage() {
             calls the API with OAuth client credentials.
           </li>
           <li className="card p-4">
-            <strong>One ledger.</strong> Every point is an append-only ledger entry; the balance is a database
-            roll-up that a validation rule keeps at zero or above.
+            <strong>One ledger.</strong> Every point is an append-only ledger entry; the balance is a database roll-up
+            that a validation rule keeps at zero or above.
           </li>
           <li className="card p-4">
-            <strong>Safe retries.</strong> Each checkout and task has a unique key and locks the wallet, so a
-            double click counts once.
+            <strong>Safe retries.</strong> Each checkout and task has a unique key and locks the wallet, so a double
+            click counts once.
           </li>
         </ul>
       </section>
 
       <section aria-labelledby="lifecycle" className="space-y-4">
-        <h2 id="lifecycle" className="text-2xl font-bold tracking-tight">Order lifecycle</h2>
+        <h2 id="lifecycle" className="text-2xl font-bold tracking-tight">
+          Order lifecycle
+        </h2>
         <ol className="flex flex-wrap items-center gap-2 text-sm">
           {LIFECYCLE.map((status, i) => (
             <li key={status} className="flex items-center gap-2">
@@ -110,13 +155,19 @@ export default function HowItsBuiltPage() {
       </section>
 
       <section aria-labelledby="sfcc" className="space-y-4">
-        <h2 id="sfcc" className="text-2xl font-bold tracking-tight">How it maps to SFCC</h2>
+        <h2 id="sfcc" className="text-2xl font-bold tracking-tight">
+          How it maps to SFCC
+        </h2>
         <div className="card overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-line bg-paper">
               <tr>
-                <th scope="col" className="p-3 font-semibold">This shop</th>
-                <th scope="col" className="p-3 font-semibold">SFCC / SCAPI equivalent</th>
+                <th scope="col" className="p-3 font-semibold">
+                  This shop
+                </th>
+                <th scope="col" className="p-3 font-semibold">
+                  SFCC / SCAPI equivalent
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">

@@ -183,8 +183,18 @@ export function FulfilmentForm({
       <label htmlFor="slot" className="block font-semibold">
         Pick a time (your local time)
       </label>
-      <input id="slot" type="datetime-local" required step={900} value={slot} onChange={(e) => setSlot(e.target.value)} className="field" />
-      <p className="text-sm text-muted">At least a day ahead, up to 60 days. Piyush confirms by email with the video link.</p>
+      <input
+        id="slot"
+        type="datetime-local"
+        required
+        step={900}
+        value={slot}
+        onChange={(e) => setSlot(e.target.value)}
+        className="field"
+      />
+      <p className="text-sm text-muted">
+        At least a day ahead, up to 60 days. Piyush confirms by email with the video link.
+      </p>
       <button type="submit" className="btn-primary" disabled={busy || !slot}>
         {busy ? "Sending…" : "Request this time"}
       </button>

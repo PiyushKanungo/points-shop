@@ -74,7 +74,12 @@ async function OrderDetails({ params }: Pick<PageProps<"/orders/[id]">, "params"
 
       {order.status === "Awaiting Details" && (
         <section className="rounded-xl border border-line bg-paper p-5">
-          <FulfilmentForm orderId={order.id} fulfilmentType={order.offering.fulfilmentType} bookingLink={bookingLink} privateResume={!getEnv().BLOB_READ_WRITE_TOKEN} />
+          <FulfilmentForm
+            orderId={order.id}
+            fulfilmentType={order.offering.fulfilmentType}
+            bookingLink={bookingLink}
+            privateResume={!getEnv().BLOB_READ_WRITE_TOKEN}
+          />
         </section>
       )}
 
@@ -93,7 +98,10 @@ async function OrderDetails({ params }: Pick<PageProps<"/orders/[id]">, "params"
             </p>
           )}
           {order.bookingStart && (
-            <p className="text-muted">Time: {new Date(order.bookingStart).toLocaleString("en-IN", { ...DATE_TIME, timeZone: "Asia/Kolkata" })} IST</p>
+            <p className="text-muted">
+              Time: {new Date(order.bookingStart).toLocaleString("en-IN", { ...DATE_TIME, timeZone: "Asia/Kolkata" })}{" "}
+              IST
+            </p>
           )}
         </section>
       )}
@@ -118,12 +126,16 @@ async function OrderDetails({ params }: Pick<PageProps<"/orders/[id]">, "params"
         </div>
         <div>
           <dt className="font-semibold">Placed</dt>
-          <dd className="text-muted">{new Date(order.createdAt).toLocaleString("en-IN", { ...DATE_TIME, timeZone: "Asia/Kolkata" })}</dd>
+          <dd className="text-muted">
+            {new Date(order.createdAt).toLocaleString("en-IN", { ...DATE_TIME, timeZone: "Asia/Kolkata" })}
+          </dd>
         </div>
         {order.deliveredAt && (
           <div>
             <dt className="font-semibold">Delivered</dt>
-            <dd className="text-muted">{new Date(order.deliveredAt).toLocaleDateString("en-IN", { dateStyle: "medium" })}</dd>
+            <dd className="text-muted">
+              {new Date(order.deliveredAt).toLocaleDateString("en-IN", { dateStyle: "medium" })}
+            </dd>
           </div>
         )}
       </dl>

@@ -26,7 +26,9 @@ describe("magic link tokens", () => {
     const now = Date.now();
     const token = createToken("a@example.com", undefined, now);
     const [payload, signature] = token.split(".");
-    const forged = Buffer.from(JSON.stringify({ email: "b@example.com", iat: now, exp: now + LINK_TTL_MS })).toString("base64url");
+    const forged = Buffer.from(JSON.stringify({ email: "b@example.com", iat: now, exp: now + LINK_TTL_MS })).toString(
+      "base64url",
+    );
     expect(codeOf(() => verifyToken(`${forged}.${signature}`))).toBe("UNAUTHORIZED");
     expect(codeOf(() => verifyToken(`${payload}.short`))).toBe("UNAUTHORIZED");
     expect(codeOf(() => verifyToken(`${payload}`))).toBe("UNAUTHORIZED");
@@ -91,18 +93,32 @@ describe("turnstile", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it("passes on success and maps failures", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ success: true })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ success: true })),
+    );
     await expect(verifyTurnstile("token", "1.2.3.4")).resolves.toBeUndefined();
 
-    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ success: false })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ success: false })),
+    );
     await expect(verifyTurnstile("token")).rejects.toMatchObject({ code: "VALIDATION" });
 
     await expect(verifyTurnstile(undefined)).rejects.toMatchObject({ code: "VALIDATION" });
 
-    vi.stubGlobal("fetch", vi.fn(async () => new Response("down", { status: 502 })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("down", { status: 502 })),
+    );
     await expect(verifyTurnstile("token")).rejects.toMatchObject({ code: "UNAVAILABLE" });
 
-    vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("network"); }));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new Error("network");
+      }),
+    );
     await expect(verifyTurnstile("token")).rejects.toMatchObject({ code: "UNAVAILABLE" });
   });
 });

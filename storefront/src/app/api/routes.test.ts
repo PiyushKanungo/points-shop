@@ -33,7 +33,11 @@ const ORIGIN = "http://localhost:3100";
 function post(url: string, body?: unknown, origin: string | null = ORIGIN) {
   const headers: Record<string, string> = { "content-type": "application/json" };
   if (origin) headers.origin = origin;
-  return new Request(`${ORIGIN}${url}`, { method: "POST", headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  return new Request(`${ORIGIN}${url}`, {
+    method: "POST",
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
 }
 
 const params = (key: string) => ({ params: Promise.resolve({ key }) }) as never;
@@ -44,7 +48,10 @@ async function newestEmail(kind: string) {
 }
 
 async function signIn(email: string) {
-  vi.stubGlobal("fetch", vi.fn(async () => Response.json({ success: true })));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => Response.json({ success: true })),
+  );
   const res = await link(post("/api/auth/link", { email, turnstileToken: "XXXX.DUMMY.TOKEN" }));
   expect(res.status).toBe(200);
   const token = (await newestEmail("magic-link")).text.match(/#token=([\w.-]+)/)[1];
@@ -95,12 +102,21 @@ describe("API routes on the stub backend", () => {
     await signIn("tasks@example.com");
     expect((await task(post("/api/tasks/signup", {}), params("signup"))).status).toBe(400);
 
-    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ success: false })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ success: false })),
+    );
     const failed = await task(post("/api/tasks/feedback", { message: "Lovely site, thanks!" }), params("feedback"));
     expect(failed.status).toBe(400);
 
-    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ success: true })));
-    const ok = await task(post("/api/tasks/feedback", { message: "Lovely site, thanks!", turnstileToken: "t" }), params("feedback"));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ success: true })),
+    );
+    const ok = await task(
+      post("/api/tasks/feedback", { message: "Lovely site, thanks!", turnstileToken: "t" }),
+      params("feedback"),
+    );
     expect(ok.status).toBe(200);
     expect((await ok.json()).pointsAwarded).toBe(50);
     const forwarded = await newestEmail("visitor-message");

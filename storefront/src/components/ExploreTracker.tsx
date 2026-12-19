@@ -22,9 +22,14 @@ export function ExploreTracker() {
       const visited = new Set<string>(JSON.parse(sessionStorage.getItem(VISITED) ?? "[]"));
       visited.add(pathname);
       sessionStorage.setItem(VISITED, JSON.stringify([...visited]));
-      if (!email || !visited.has("/how-its-built") || visited.size < 3 || sessionStorage.getItem(DONE) === email) return;
+      if (!email || !visited.has("/how-its-built") || visited.size < 3 || sessionStorage.getItem(DONE) === email)
+        return;
       sessionStorage.setItem(DONE, email);
-      void fetch("/api/tasks/explore", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }).then(
+      void fetch("/api/tasks/explore", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: "{}",
+      }).then(
         (res) => {
           if (res.ok) refreshShop();
           else sessionStorage.removeItem(DONE);

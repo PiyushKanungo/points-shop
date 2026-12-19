@@ -20,9 +20,7 @@ async function Cart() {
     return <ErrorNotice error={error} />;
   }
   const [catalog, wallet] = data;
-  const lines = cart.slugs
-    .map((slug) => catalog.offerings.find((o) => o.slug === slug))
-    .filter((o) => o !== undefined);
+  const lines = cart.slugs.map((slug) => catalog.offerings.find((o) => o.slug === slug)).filter((o) => o !== undefined);
   return <CartView initialLines={lines} balance={wallet.balance} />;
 }
 

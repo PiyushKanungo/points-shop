@@ -8,8 +8,8 @@ export function Footer({ githubUrl, bmacUrl }: { githubUrl?: string; bmacUrl?: s
             Next.js, with no uptime promises.
           </p>
           <p>
-            Privacy: the shop stores your email, your points history, and what you send with an order. Email Piyush
-            any time to have it all deleted.
+            Privacy: the shop stores your email, your points history, and what you send with an order. Email Piyush any
+            time to have it all deleted.
           </p>
         </div>
         <div className="flex flex-col gap-2 sm:items-end">

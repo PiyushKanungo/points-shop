@@ -25,9 +25,7 @@ export function HomeAction({ startPoints, centered = false }: { startPoints: num
       <Link href="/signin" className="btn-primary min-h-12 px-6 text-base">
         Sign in with email
       </Link>
-      <p className="text-sm text-muted">
-        You start with {startPoints} points. No money, just points.
-      </p>
+      <p className="text-sm text-muted">You start with {startPoints} points. No money, just points.</p>
     </div>
   );
 }

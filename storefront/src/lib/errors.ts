@@ -23,8 +23,7 @@ const STATUS: Record<ErrorCode, number> = {
   INTERNAL: 500,
 };
 
-export const UNAVAILABLE_MESSAGE =
-  "The shop's back office is taking a break. Try again in a few minutes.";
+export const UNAVAILABLE_MESSAGE = "The shop's back office is taking a break. Try again in a few minutes.";
 
 export class ShopError extends Error {
   readonly code: ErrorCode;
@@ -49,14 +48,8 @@ export function statusFor(code: ErrorCode): number {
 /** JSON error response for API routes. Unknown errors become 500 INTERNAL with a fixed message. */
 export function errorResponse(error: unknown): NextResponse {
   if (error instanceof ShopError) {
-    return NextResponse.json(
-      { error: { code: error.code, message: error.message } },
-      { status: error.status },
-    );
+    return NextResponse.json({ error: { code: error.code, message: error.message } }, { status: error.status });
   }
   console.error("Unexpected error", error);
-  return NextResponse.json(
-    { error: { code: "INTERNAL", message: "Something went wrong." } },
-    { status: 500 },
-  );
+  return NextResponse.json({ error: { code: "INTERNAL", message: "Something went wrong." } }, { status: 500 });
 }

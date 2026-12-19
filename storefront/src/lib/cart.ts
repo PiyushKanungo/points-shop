@@ -1,10 +1,12 @@
 import "server-only";
+import { cookieOptions } from "./cookie-options";
 import { cookies } from "next/headers";
 import { z } from "zod";
 import { ShopError } from "./errors";
 
 export const CART_COOKIE = "ps_cart";
 export const MAX_CART_ITEMS = 4;
+const CART_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
 
 const cartSchema = z.object({
   slugs: z.array(z.string().min(1).max(60)).max(MAX_CART_ITEMS),
@@ -47,13 +49,7 @@ export async function getCart(): Promise<Cart> {
 }
 
 export async function saveCart(cart: Cart): Promise<void> {
-  (await cookies()).set(CART_COOKIE, JSON.stringify(cart), {
-    httpOnly: true,
-    secure: process.env.NODE_ENV !== "development",
-    sameSite: "lax",
-    path: "/",
-    maxAge: 30 * 24 * 60 * 60,
-  });
+  (await cookies()).set(CART_COOKIE, JSON.stringify(cart), cookieOptions(CART_MAX_AGE_SECONDS));
 }
 
 export async function clearCart(): Promise<void> {

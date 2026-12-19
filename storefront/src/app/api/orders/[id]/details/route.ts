@@ -10,7 +10,9 @@ import { assertSameOrigin } from "@/lib/origin";
 import { isIssuedResumeUrl } from "@/lib/resume-url";
 
 const bodySchema = z.union([
-  z.object({ question: z.string().trim().min(20, "Write at least 20 characters.").max(2000, "Keep it to 2,000 characters.") }),
+  z.object({
+    question: z.string().trim().min(20, "Write at least 20 characters.").max(2000, "Keep it to 2,000 characters."),
+  }),
   z.object({ resumeUrl: z.string().max(255) }),
 ]);
 

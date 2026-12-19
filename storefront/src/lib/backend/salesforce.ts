@@ -75,9 +75,7 @@ function isExpiredSession(status: number, body: unknown): boolean {
 
 function toError(status: number, body: unknown): ShopError {
   if (Array.isArray(body)) {
-    const limited = body.some(
-      (e) => (e as { errorCode?: string })?.errorCode === "REQUEST_LIMIT_EXCEEDED",
-    );
+    const limited = body.some((e) => (e as { errorCode?: string })?.errorCode === "REQUEST_LIMIT_EXCEEDED");
     if (limited || status >= 500) return new ShopError("UNAVAILABLE");
     console.error("Salesforce platform error", status, body);
     return new ShopError("INTERNAL", "Something went wrong.");
@@ -169,15 +167,10 @@ export const salesforceBackend: ShopBackend = {
       ...(referralCode ? { referralCode } : {}),
     }),
 
-  getWallet: async (walletId) =>
-    (await call<{ wallet: Wallet }>("GET", `wallets/${enc(walletId)}`)).wallet,
+  getWallet: async (walletId) => (await call<{ wallet: Wallet }>("GET", `wallets/${enc(walletId)}`)).wallet,
 
   completeTask: (walletId, taskKey, evidence) =>
-    call<TaskResult>(
-      "POST",
-      `wallets/${enc(walletId)}/tasks/${enc(taskKey)}`,
-      evidence ? { evidence } : {},
-    ),
+    call<TaskResult>("POST", `wallets/${enc(walletId)}/tasks/${enc(taskKey)}`, evidence ? { evidence } : {}),
 
   checkout: (walletId, checkoutKey, slugs) =>
     call<CheckoutResult>("POST", `wallets/${enc(walletId)}/checkout`, {
@@ -185,29 +178,20 @@ export const salesforceBackend: ShopBackend = {
       offerings: slugs,
     }),
 
-  listOrders: async (walletId) =>
-    (await call<{ orders: Order[] }>("GET", `wallets/${enc(walletId)}/orders`)).orders,
+  listOrders: async (walletId) => (await call<{ orders: Order[] }>("GET", `wallets/${enc(walletId)}/orders`)).orders,
 
   getOrder: async (walletId, orderId) =>
-    (await call<{ order: Order }>("GET", `wallets/${enc(walletId)}/orders/${enc(orderId)}`))
-      .order,
+    (await call<{ order: Order }>("GET", `wallets/${enc(walletId)}/orders/${enc(orderId)}`)).order,
 
   saveDetails: async (walletId, orderId, details) =>
-    (
-      await call<{ order: Order }>(
-        "POST",
-        `wallets/${enc(walletId)}/orders/${enc(orderId)}/details`,
-        details,
-      )
-    ).order,
+    (await call<{ order: Order }>("POST", `wallets/${enc(walletId)}/orders/${enc(orderId)}/details`, details)).order,
 
   saveBooking: async (walletId, orderId, bookingUid, bookingStart) =>
     (
-      await call<{ order: Order }>(
-        "POST",
-        `wallets/${enc(walletId)}/orders/${enc(orderId)}/booking`,
-        { bookingUid, bookingStart },
-      )
+      await call<{ order: Order }>("POST", `wallets/${enc(walletId)}/orders/${enc(orderId)}/booking`, {
+        bookingUid,
+        bookingStart,
+      })
     ).order,
 
   submitReview: (walletId, orderId, rating, text) =>

@@ -61,7 +61,9 @@ export function CartView({ initialLines, balance }: { initialLines: Offering[]; 
               <p className="text-sm text-muted">{o.deliveryPromise}</p>
             </div>
             <div className="flex items-center gap-3">
-              <span><span className="num font-medium text-trail">{o.pointsPrice}</span> points</span>
+              <span>
+                <span className="num font-medium text-trail">{o.pointsPrice}</span> points
+              </span>
               <button type="button" className="text-sm text-muted underline" onClick={() => remove(o.slug)}>
                 Remove<span className="sr-only"> {o.name}</span>
               </button>
@@ -72,9 +74,13 @@ export function CartView({ initialLines, balance }: { initialLines: Offering[]; 
       <div className="card flex flex-wrap items-center justify-between gap-4 p-5">
         <dl className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm">
           <dt className="text-muted">Total</dt>
-          <dd><span className="num font-medium">{total}</span> points</dd>
+          <dd>
+            <span className="num font-medium">{total}</span> points
+          </dd>
           <dt className="text-muted">Your balance</dt>
-          <dd><span className="num font-medium">{balance}</span> points</dd>
+          <dd>
+            <span className="num font-medium">{balance}</span> points
+          </dd>
         </dl>
         <div className="flex flex-col items-end gap-2">
           <button type="button" className="btn-primary" onClick={checkout} disabled={busy || missing > 0}>

@@ -94,8 +94,8 @@ export default async function HomePage() {
               Ways to earn
             </h2>
             <p className="text-lg text-ink/85">
-              Do each one-off task once and you have{" "}
-              <span className="num font-medium text-trail">{oneOffTotal}</span> points
+              Do each one-off task once and you have <span className="num font-medium text-trail">{oneOffTotal}</span>{" "}
+              points
               {coveredByOneOffs ? <>, enough for {shortName(coveredByOneOffs).toLowerCase()}.</> : "."}
             </p>
             {(referral || review) && (
@@ -199,8 +199,8 @@ export default async function HomePage() {
           <div className="space-y-4">
             <h2 className="text-3xl">How the shop is built</h2>
             <p className="max-w-[48ch] text-ink/85">
-              This Next.js storefront talks to Salesforce over Apex REST, the same shape as a headless SFCC build.
-              Every point is a ledger entry, and a double click counts once.
+              This Next.js storefront talks to Salesforce over Apex REST, the same shape as a headless SFCC build. Every
+              point is a ledger entry, and a double click counts once.
             </p>
             <Link href="/how-its-built" className="inline-block font-medium underline">
               See how it&apos;s built

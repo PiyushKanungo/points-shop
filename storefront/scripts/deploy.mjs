@@ -11,7 +11,13 @@ const local = Object.fromEntries(
     .filter((l) => /^[A-Z_]+=/.test(l))
     .map((l) => {
       const i = l.indexOf("=");
-      return [l.slice(0, i), l.slice(i + 1).trim().replace(/^(["'])(.*)\1$/, "$2")];
+      return [
+        l.slice(0, i),
+        l
+          .slice(i + 1)
+          .trim()
+          .replace(/^(["'])(.*)\1$/, "$2"),
+      ];
     }),
 );
 
@@ -28,7 +34,6 @@ function vercel(args, input) {
   }
 }
 
-
 if (!existsSync(".vercel/project.json")) vercel("link --yes --project points-shop");
 
 const values = {
@@ -37,8 +42,21 @@ const values = {
   SESSION_SECRET: randomBytes(32).toString("hex"),
   MAGIC_LINK_SECRET: randomBytes(32).toString("hex"),
 };
-for (const key of ["SMTP_USER", "SMTP_PASS", "RESEND_API_KEY", "OWNER_EMAIL", "EMAIL_FROM", "NEXT_PUBLIC_TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY", "SF_LOGIN_URL",
-  "SF_CLIENT_ID", "SF_CLIENT_SECRET", "GITHUB_URL", "LINKEDIN_URL", "BMAC_URL"]) {
+for (const key of [
+  "SMTP_USER",
+  "SMTP_PASS",
+  "RESEND_API_KEY",
+  "OWNER_EMAIL",
+  "EMAIL_FROM",
+  "NEXT_PUBLIC_TURNSTILE_SITE_KEY",
+  "TURNSTILE_SECRET_KEY",
+  "SF_LOGIN_URL",
+  "SF_CLIENT_ID",
+  "SF_CLIENT_SECRET",
+  "GITHUB_URL",
+  "LINKEDIN_URL",
+  "BMAC_URL",
+]) {
   if (local[key]) values[key] = local[key];
 }
 for (const [key, value] of Object.entries(values)) {
@@ -47,4 +65,8 @@ for (const [key, value] of Object.entries(values)) {
 }
 vercel("deploy --prod --yes");
 const response = await fetch(siteUrl).catch(() => undefined);
-console.log(response?.ok ? `Live: ${siteUrl}` : `${siteUrl} did not answer (${response?.status}). Send Claude the Production URL above.`);
+console.log(
+  response?.ok
+    ? `Live: ${siteUrl}`
+    : `${siteUrl} did not answer (${response?.status}). Send Claude the Production URL above.`,
+);

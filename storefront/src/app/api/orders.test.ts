@@ -42,14 +42,18 @@ function post(url: string, body?: unknown) {
 const idParams = (id: string) => ({ params: Promise.resolve({ id }) }) as never;
 
 async function signInAndBuy(email: string, slug: string, startingPoints = 1000) {
-  vi.stubGlobal("fetch", vi.fn(async () => Response.json({ success: true })));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => Response.json({ success: true })),
+  );
   await link(post("/api/auth/link", { email, turnstileToken: "t" }));
   const files = (await readdir(LOCAL_EMAIL_DIR)).filter((f) => f.endsWith("-magic-link.json")).sort();
   const text = JSON.parse(await readFile(path.join(LOCAL_EMAIL_DIR, files.at(-1)!), "utf8")).text;
   await verify(post("/api/auth/verify", { token: text.match(/#token=([\w.-]+)/)[1] }));
   const session = await readSessionToken(jar.get(SESSION_COOKIE));
   // Top up the stub wallet so any offering can be bought (the stub keeps state on globalThis).
-  const store = (globalThis as unknown as { __pointsShopStub: { wallets: Map<string, { balance: number }> } }).__pointsShopStub;
+  const store = (globalThis as unknown as { __pointsShopStub: { wallets: Map<string, { balance: number }> } })
+    .__pointsShopStub;
   store.wallets.get(session!.walletId)!.balance = startingPoints;
   await addToCart(post("/api/cart", { slug }));
   const result = await (await checkout(post("/api/checkout"))).json();
@@ -81,17 +85,28 @@ describe("fulfilment routes", () => {
 
   it("saves a question and moves the order to In Progress", async () => {
     const { orderId } = await signInAndBuy("q@example.com", "ask-sfcc-question");
-    const res = await details(post(`/api/orders/${orderId}/details`, { question: "How do I add a SCAPI hook for baskets?" }), idParams(orderId));
+    const res = await details(
+      post(`/api/orders/${orderId}/details`, { question: "How do I add a SCAPI hook for baskets?" }),
+      idParams(orderId),
+    );
     expect(res.status).toBe(200);
-    expect((await res.json()).order).toMatchObject({ status: "In Progress", question: "How do I add a SCAPI hook for baskets?" });
+    expect((await res.json()).order).toMatchObject({
+      status: "In Progress",
+      question: "How do I add a SCAPI hook for baskets?",
+    });
   });
 
   it("rejects a resume URL that isn't this order's Blob upload", async () => {
     const { orderId } = await signInAndBuy("r@example.com", "resume-review");
-    const res = await details(post(`/api/orders/${orderId}/details`, { resumeUrl: "https://evil.example/cv.pdf" }), idParams(orderId));
+    const res = await details(
+      post(`/api/orders/${orderId}/details`, { resumeUrl: "https://evil.example/cv.pdf" }),
+      idParams(orderId),
+    );
     expect(res.status).toBe(400);
     const ok = await details(
-      post(`/api/orders/${orderId}/details`, { resumeUrl: `https://abc.public.blob.vercel-storage.com/resumes/${orderId}/resume-x1.pdf` }),
+      post(`/api/orders/${orderId}/details`, {
+        resumeUrl: `https://abc.public.blob.vercel-storage.com/resumes/${orderId}/resume-x1.pdf`,
+      }),
       idParams(orderId),
     );
     expect(ok.status).toBe(200);
@@ -101,7 +116,9 @@ describe("fulfilment routes", () => {
     const { orderId } = await signInAndBuy("rev@example.com", "ask-sfcc-question");
     expect((await review(post(`/api/orders/${orderId}/review`, { rating: 5 }), idParams(orderId))).status).toBe(409);
     deliverForTests(orderId);
-    const first = await (await review(post(`/api/orders/${orderId}/review`, { rating: 5, text: "Great" }), idParams(orderId))).json();
+    const first = await (
+      await review(post(`/api/orders/${orderId}/review`, { rating: 5, text: "Great" }), idParams(orderId))
+    ).json();
     expect(first.pointsAwarded).toBe(75);
     const again = await (await review(post(`/api/orders/${orderId}/review`, { rating: 4 }), idParams(orderId))).json();
     expect(again).toMatchObject({ replay: true, pointsAwarded: 0 });
@@ -122,7 +139,9 @@ describe("fulfilment routes", () => {
     });
     expect((await calcom(forged)).status).toBe(401);
 
-    const unknown = await calcom(signed({ ...event, payload: { ...event.payload, metadata: { walletId, orderId: "nope" } } }));
+    const unknown = await calcom(
+      signed({ ...event, payload: { ...event.payload, metadata: { walletId, orderId: "nope" } } }),
+    );
     expect(unknown.status).toBe(200);
     expect((await stubBackend.getOrder(walletId, orderId)).status).toBe("Awaiting Details");
 
@@ -137,7 +156,10 @@ describe("fulfilment routes", () => {
     const { walletId, orderId } = await signInAndBuy("down@example.com", "career-chat");
     process.env.STUB_FAIL = "all";
     const res = await calcom(
-      signed({ triggerEvent: "BOOKING_CREATED", payload: { uid: "u", startTime: "2026-12-01T10:00:00Z", metadata: { walletId, orderId } } }),
+      signed({
+        triggerEvent: "BOOKING_CREATED",
+        payload: { uid: "u", startTime: "2026-12-01T10:00:00Z", metadata: { walletId, orderId } },
+      }),
     );
     delete process.env.STUB_FAIL;
     expect(res.status).toBe(503);

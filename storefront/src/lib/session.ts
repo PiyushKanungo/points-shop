@@ -1,4 +1,5 @@
 import "server-only";
+import { cookieOptions } from "./cookie-options";
 import { jwtVerify, SignJWT } from "jose";
 import { cookies } from "next/headers";
 import { getEnv } from "./env";
@@ -43,13 +44,7 @@ export async function getSession(): Promise<Session | null> {
 
 export async function setSession(session: Session): Promise<void> {
   const store = await cookies();
-  store.set(SESSION_COOKIE, await createSessionToken(session), {
-    httpOnly: true,
-    secure: process.env.NODE_ENV !== "development",
-    sameSite: "lax",
-    path: "/",
-    maxAge: MAX_AGE_SECONDS,
-  });
+  store.set(SESSION_COOKIE, await createSessionToken(session), cookieOptions(MAX_AGE_SECONDS));
 }
 
 export async function clearSession(): Promise<void> {

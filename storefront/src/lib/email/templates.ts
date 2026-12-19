@@ -76,7 +76,10 @@ export function orderConfirmedEmail(siteUrl: string, orders: Order[], balance: n
     .join("\n");
   return {
     subject: orders.length === 1 ? `Order ${orders[0].orderNumber} confirmed` : `${orders.length} orders confirmed`,
-    html: layout("Thanks, your order is in", `<ul style="padding-left:18px">${rows}</ul><p>Points left: <strong>${balance}</strong>.</p>`),
+    html: layout(
+      "Thanks, your order is in",
+      `<ul style="padding-left:18px">${rows}</ul><p>Points left: <strong>${balance}</strong>.</p>`,
+    ),
     text: `Thanks, your order is in.\n\n${textRows}\n\nPoints left: ${balance}.`,
   };
 }
@@ -99,13 +102,19 @@ export function orderStatusEmail(siteUrl: string, order: Order): EmailContent {
   if (order.status === "Delivered") {
     return {
       subject: `Delivered: ${what}`,
-      html: layout("Your order is delivered", `<p><strong>${escapeHtml(what)}</strong></p><p>If it helped, a short review earns you 75 points.</p>${button(link, "Review the order")}`),
+      html: layout(
+        "Your order is delivered",
+        `<p><strong>${escapeHtml(what)}</strong></p><p>If it helped, a short review earns you 75 points.</p>${button(link, "Review the order")}`,
+      ),
       text: `Your order is delivered.\n\n${what}\n\nA short review earns you 75 points: ${link}`,
     };
   }
   return {
     subject: `Cancelled: ${what} (points returned)`,
-    html: layout("Your order was cancelled", `<p><strong>${escapeHtml(what)}</strong></p><p>Its ${order.pointsSpent} points are back in your balance.</p>${button(`${siteUrl}/account`, "See your balance")}`),
+    html: layout(
+      "Your order was cancelled",
+      `<p><strong>${escapeHtml(what)}</strong></p><p>Its ${order.pointsSpent} points are back in your balance.</p>${button(`${siteUrl}/account`, "See your balance")}`,
+    ),
     text: `Your order was cancelled.\n\n${what}\n\nIts ${order.pointsSpent} points are back in your balance: ${siteUrl}/account`,
   };
 }
@@ -113,7 +122,10 @@ export function orderStatusEmail(siteUrl: string, order: Order): EmailContent {
 export function ownerDetailsAlert(email: string, order: Order, detail: string): EmailContent {
   return {
     subject: `${order.orderNumber} is ready to fulfil`,
-    html: layout("Order ready to fulfil", `<p>${escapeHtml(order.orderNumber)}: ${escapeHtml(order.offering.name)} for ${escapeHtml(email)}.</p><p>${escapeHtml(detail)}</p>`),
+    html: layout(
+      "Order ready to fulfil",
+      `<p>${escapeHtml(order.orderNumber)}: ${escapeHtml(order.offering.name)} for ${escapeHtml(email)}.</p><p>${escapeHtml(detail)}</p>`,
+    ),
     text: `${order.orderNumber}: ${order.offering.name} for ${email}.\n${detail}`,
   };
 }
@@ -122,7 +134,10 @@ export function visitorMessageEmail(kind: "feedback" | "contact", from: string, 
   const label = kind === "feedback" ? "Site feedback" : "Message";
   return {
     subject: `${label} from ${from}`,
-    html: layout(label, `<p><strong>From:</strong> ${escapeHtml(from)}</p><p style="white-space:pre-wrap">${escapeHtml(message)}</p>`),
+    html: layout(
+      label,
+      `<p><strong>From:</strong> ${escapeHtml(from)}</p><p style="white-space:pre-wrap">${escapeHtml(message)}</p>`,
+    ),
     text: `${label} from ${from}\n\n${message}`,
   };
 }

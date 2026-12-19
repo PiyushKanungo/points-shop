@@ -1,4 +1,5 @@
 import "server-only";
+import { cookieOptions } from "./cookie-options";
 import { jwtVerify, SignJWT } from "jose";
 import { cookies } from "next/headers";
 import { getEnv } from "./env";
@@ -43,13 +44,7 @@ export async function setChat(chat: Chat): Promise<void> {
     .setSubject(chat.walletId)
     .setExpirationTime(`${MAX_AGE_SECONDS}s`)
     .sign(key());
-  (await cookies()).set(CHAT_COOKIE, token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV !== "development",
-    sameSite: "lax",
-    path: "/",
-    maxAge: MAX_AGE_SECONDS,
-  });
+  (await cookies()).set(CHAT_COOKIE, token, cookieOptions(MAX_AGE_SECONDS));
 }
 
 export async function clearChat(): Promise<void> {

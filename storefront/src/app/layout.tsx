@@ -15,7 +15,11 @@ const siteUrl = process.env.SITE_URL || "http://localhost:3000";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  openGraph: { title: "Piyush's Points Shop", description: "Earn points, spend them on real SFCC help.", type: "website" },
+  openGraph: {
+    title: "Piyush's Points Shop",
+    description: "Earn points, spend them on real SFCC help.",
+    type: "website",
+  },
   title: { default: "Piyush's Points Shop", template: "%s · Piyush's Points Shop" },
   description:
     "Earn points by saying hi, spend them on real SFCC help from Piyush: questions, resume reviews, career chats and mock interviews.",
@@ -25,7 +29,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${familjen.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 btn-primary">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 btn-primary"
+        >
           Skip to content
         </a>
         <Header />

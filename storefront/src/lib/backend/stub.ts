@@ -1,6 +1,15 @@
 import { ShopError } from "../errors";
 import { FIXTURE_CATALOG } from "./fixtures";
-import type { CheckoutResult, Order, OrderDetails, ReviewResult, ShopBackend, TaskResult, VerifyResult, Wallet } from "./types";
+import type {
+  CheckoutResult,
+  Order,
+  OrderDetails,
+  ReviewResult,
+  ShopBackend,
+  TaskResult,
+  VerifyResult,
+  Wallet,
+} from "./types";
 
 /**
  * Local stand-in for the Salesforce API. It keeps just enough state for the happy path to work
@@ -19,7 +28,12 @@ interface StubState {
 
 const globalStore = globalThis as typeof globalThis & { __pointsShopStub?: StubState };
 // Kept on globalThis so every route bundle and hot reload in `next dev` shares one store.
-const state: StubState = (globalStore.__pointsShopStub ??= { wallets: new Map(), orders: new Map(), checkouts: new Map(), seq: 0 });
+const state: StubState = (globalStore.__pointsShopStub ??= {
+  wallets: new Map(),
+  orders: new Map(),
+  checkouts: new Map(),
+  seq: 0,
+});
 state.checkouts ??= new Map();
 
 /** STUB_FAIL=catalog fails getCatalog; STUB_FAIL=all fails every call (Goal 9 testing). */
@@ -36,7 +50,12 @@ function walletOrThrow(walletId: string): Wallet {
   return wallet;
 }
 
-function addEntry(wallet: Wallet, amount: number, entryType: Wallet["recentEntries"][number]["entryType"], reason: string) {
+function addEntry(
+  wallet: Wallet,
+  amount: number,
+  entryType: Wallet["recentEntries"][number]["entryType"],
+  reason: string,
+) {
   wallet.balance += amount;
   wallet.recentEntries.unshift({
     id: `L-${++state.seq}`,
@@ -80,7 +99,10 @@ export const stubBackend: ShopBackend = {
   },
 
   async sendGuestChat(_text: string, sessionId?: string) {
-    return { reply: "Sign in to see your points. Piyush answers every order himself.", sessionId: sessionId ?? "stub-guest" };
+    return {
+      reply: "Sign in to see your points. Piyush answers every order himself.",
+      sessionId: sessionId ?? "stub-guest",
+    };
   },
 
   async sendEmail() {},
@@ -167,7 +189,10 @@ export const stubBackend: ShopBackend = {
       };
     });
     state.orders.set(walletId, [...created, ...orders]);
-    state.checkouts.set(`${walletId}:${checkoutKey}`, created.map((o) => o.id));
+    state.checkouts.set(
+      `${walletId}:${checkoutKey}`,
+      created.map((o) => o.id),
+    );
     return { orders: structuredClone(created), replay: false, balance: wallet.balance };
   },
 
@@ -180,10 +205,12 @@ export const stubBackend: ShopBackend = {
     const order = orderOrThrow(walletId, orderId);
     if (order.status !== "Awaiting Details") throw new ShopError("INVALID_STATE", `This order is ${order.status}.`);
     if ("question" in details) {
-      if (order.offering.fulfilmentType !== "Question") throw new ShopError("VALIDATION", "This order does not take a question.");
+      if (order.offering.fulfilmentType !== "Question")
+        throw new ShopError("VALIDATION", "This order does not take a question.");
       order.question = details.question.trim();
     } else {
-      if (order.offering.fulfilmentType !== "Resume") throw new ShopError("VALIDATION", "This order does not take a resume.");
+      if (order.offering.fulfilmentType !== "Resume")
+        throw new ShopError("VALIDATION", "This order does not take a resume.");
       order.resumeUrl = details.resumeUrl;
     }
     order.status = "In Progress";
@@ -192,7 +219,8 @@ export const stubBackend: ShopBackend = {
 
   async saveBooking(walletId: string, orderId: string, bookingUid: string, bookingStart: string): Promise<Order> {
     const order = orderOrThrow(walletId, orderId);
-    if (order.offering.fulfilmentType !== "Booking") throw new ShopError("VALIDATION", "This order does not take a booking.");
+    if (order.offering.fulfilmentType !== "Booking")
+      throw new ShopError("VALIDATION", "This order does not take a booking.");
     if (order.status !== "Awaiting Details") {
       if (order.status === "In Progress" && order.bookingStart) return structuredClone(order);
       throw new ShopError("INVALID_STATE", `This order is ${order.status}.`);
@@ -207,8 +235,10 @@ export const stubBackend: ShopBackend = {
     const wallet = walletOrThrow(walletId);
     const order = orderOrThrow(walletId, orderId);
     if (order.review) return { order: structuredClone(order), pointsAwarded: 0, replay: true, balance: wallet.balance };
-    if (order.status !== "Delivered") throw new ShopError("INVALID_STATE", `This order is ${order.status}, not Delivered.`);
-    if (!Number.isInteger(rating) || rating < 1 || rating > 5) throw new ShopError("VALIDATION", "Rating must be 1 to 5.");
+    if (order.status !== "Delivered")
+      throw new ShopError("INVALID_STATE", `This order is ${order.status}, not Delivered.`);
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5)
+      throw new ShopError("VALIDATION", "Rating must be 1 to 5.");
     order.review = { rating, text: text?.trim() || null };
     wallet.taskCounts.review = (wallet.taskCounts.review ?? 0) + 1;
     addEntry(wallet, 75, "Earn", "Task: Review a delivered order");

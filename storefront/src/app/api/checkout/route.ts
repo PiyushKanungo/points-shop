@@ -23,8 +23,16 @@ export async function POST(request: Request) {
     if (!result.replay) {
       const env = getEnv();
       await Promise.all([
-        sendEmail({ kind: "order-confirmed", to: session.email, ...orderConfirmedEmail(env.siteUrl, result.orders, result.balance) }),
-        sendEmail({ kind: "owner-alert", to: env.OWNER_EMAIL, ...ownerOrderAlert(env.siteUrl, session.email, result.orders) }),
+        sendEmail({
+          kind: "order-confirmed",
+          to: session.email,
+          ...orderConfirmedEmail(env.siteUrl, result.orders, result.balance),
+        }),
+        sendEmail({
+          kind: "owner-alert",
+          to: env.OWNER_EMAIL,
+          ...ownerOrderAlert(env.siteUrl, session.email, result.orders),
+        }),
       ]);
     }
     return NextResponse.json(result);

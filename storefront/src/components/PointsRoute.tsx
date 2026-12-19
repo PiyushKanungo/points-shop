@@ -40,12 +40,23 @@ export function PointsRoute({ offerings, startPoints }: { offerings: Offering[];
     <>
       {/* Wide screens: the drawn route. The list below carries the same facts for everyone else. */}
       <svg viewBox={`0 0 ${W} ${H}`} aria-hidden className="hidden h-auto w-full overflow-visible md:block">
-        <path d={d} pathLength={1} className="route-line" fill="none" stroke="var(--ink)" strokeWidth={2.5} strokeLinecap="round" />
+        <path
+          d={d}
+          pathLength={1}
+          className="route-line"
+          fill="none"
+          stroke="var(--ink)"
+          strokeWidth={2.5}
+          strokeLinecap="round"
+        />
 
         <g className="route-stop" style={{ "--at": 0 } as CSSProperties}>
           <circle cx={start.x} cy={start.y} r={9} fill="var(--trail)" />
           <text x={start.x + 2} y={start.y + 40} fontSize={19} fill="var(--ink)">
-            <tspan fontWeight={600} fill="var(--trail)">{startPoints}</tspan> when you sign in
+            <tspan fontWeight={600} fill="var(--trail)">
+              {startPoints}
+            </tspan>{" "}
+            when you sign in
           </text>
         </g>
 
@@ -53,13 +64,22 @@ export function PointsRoute({ offerings, startPoints }: { offerings: Offering[];
           const p = at(o.pointsPrice);
           const above = i % 2 === 0;
           return (
-            <a key={o.slug} href={`#offer-${o.slug}`} tabIndex={-1} className="route-stop" style={{ "--at": o.pointsPrice / max } as CSSProperties}>
+            <a
+              key={o.slug}
+              href={`#offer-${o.slug}`}
+              tabIndex={-1}
+              className="route-stop"
+              style={{ "--at": o.pointsPrice / max } as CSSProperties}
+            >
               <circle cx={p.x} cy={p.y} r={8} fill="var(--paper)" stroke="var(--ink)" strokeWidth={2.5} />
               <text x={p.x} y={above ? p.y - 50 : p.y + 42} textAnchor="middle" fontSize={19} fill="var(--ink)">
                 {shortName(o)}
               </text>
               <text x={p.x} y={above ? p.y - 24 : p.y + 68} textAnchor="middle" fontSize={19} fill="var(--muted)">
-                <tspan fontWeight={600} fill="var(--trail)">{o.pointsPrice}</tspan> points
+                <tspan fontWeight={600} fill="var(--trail)">
+                  {o.pointsPrice}
+                </tspan>{" "}
+                points
               </text>
             </a>
           );

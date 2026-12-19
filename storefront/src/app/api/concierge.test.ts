@@ -18,7 +18,11 @@ import { POST as signout } from "./auth/signout/route";
 process.env.LOCAL_EMAIL_DIR = ".local-email/concierge-test";
 const ORIGIN = "http://localhost:3100";
 const req = (body: unknown) =>
-  new Request(`${ORIGIN}/api/concierge`, { method: "POST", headers: { origin: ORIGIN, "content-type": "application/json" }, body: JSON.stringify(body) });
+  new Request(`${ORIGIN}/api/concierge`, {
+    method: "POST",
+    headers: { origin: ORIGIN, "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
 
 async function signIn(email: string) {
   const { wallet } = await getBackend().verifySignIn(email, Date.now());

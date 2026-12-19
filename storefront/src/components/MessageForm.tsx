@@ -78,7 +78,12 @@ export function MessageForm({
         <p className="text-xs text-muted">{message.length}/2000</p>
       </div>
       {isRealTurnstileKey(siteKey) && (
-        <Turnstile siteKey={siteKey} onSuccess={setToken} onExpire={() => setToken(null)} options={{ size: "flexible" }} />
+        <Turnstile
+          siteKey={siteKey}
+          onSuccess={setToken}
+          onExpire={() => setToken(null)}
+          options={{ size: "flexible" }}
+        />
       )}
       {error && (
         <p role="alert" className="text-sm text-trail">

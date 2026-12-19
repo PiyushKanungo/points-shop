@@ -19,7 +19,8 @@ export async function POST(request: Request, ctx: RouteContext<"/api/orders/[id]
     }
     const pdf = Buffer.from(await request.arrayBuffer());
     if (pdf.length > MAX_PRIVATE_RESUME_BYTES) throw new ShopError("VALIDATION", "The PDF must be 2 MB or smaller.");
-    if (pdf.subarray(0, 5).toString("latin1") !== "%PDF-") throw new ShopError("VALIDATION", "Please choose a PDF file.");
+    if (pdf.subarray(0, 5).toString("latin1") !== "%PDF-")
+      throw new ShopError("VALIDATION", "Please choose a PDF file.");
     const order = await getBackend().saveResume(session.walletId, id, pdf.toString("base64"));
     await sendEmail({
       kind: "owner-alert",

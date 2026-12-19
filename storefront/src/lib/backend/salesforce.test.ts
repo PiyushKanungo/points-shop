@@ -38,12 +38,17 @@ describe("salesforce backend", () => {
   }
 
   it("caches the token and sends checkout with the offerings key", async () => {
-    mockFetch((url) => (url === TOKEN_URL ? tokenResponse() : Response.json({ orders: [], replay: false, balance: 0 })));
+    mockFetch((url) =>
+      url === TOKEN_URL ? tokenResponse() : Response.json({ orders: [], replay: false, balance: 0 }),
+    );
     await salesforceBackend.checkout("w1", "key-12345678", ["career-chat"]);
     await salesforceBackend.checkout("w1", "key-12345678", ["career-chat"]);
     expect(calls.filter((c) => c.url === TOKEN_URL)).toHaveLength(1);
     const apiCall = calls.find((c) => c.url.endsWith("/services/apexrest/shop/v1/wallets/w1/checkout"));
-    expect(JSON.parse(String(apiCall?.init?.body))).toEqual({ checkoutKey: "key-12345678", offerings: ["career-chat"] });
+    expect(JSON.parse(String(apiCall?.init?.body))).toEqual({
+      checkoutKey: "key-12345678",
+      offerings: ["career-chat"],
+    });
     expect((apiCall?.init?.headers as Record<string, string>).Authorization).toBe("Bearer token-1");
   });
 
@@ -78,7 +83,10 @@ describe("salesforce backend", () => {
 
   it("maps errors in the documented order", async () => {
     const cases: Array<[Response | Error, string]> = [
-      [Response.json({ error: { code: "INSUFFICIENT_POINTS", message: "Not enough" } }, { status: 409 }), "INSUFFICIENT_POINTS"],
+      [
+        Response.json({ error: { code: "INSUFFICIENT_POINTS", message: "Not enough" } }, { status: 409 }),
+        "INSUFFICIENT_POINTS",
+      ],
       [Response.json({ error: { code: "INTERNAL", message: "x" } }, { status: 500 }), "UNAVAILABLE"],
       [Response.json([{ errorCode: "REQUEST_LIMIT_EXCEEDED" }], { status: 403 }), "UNAVAILABLE"],
       [Response.json([{ errorCode: "APEX_ERROR" }], { status: 500 }), "UNAVAILABLE"],

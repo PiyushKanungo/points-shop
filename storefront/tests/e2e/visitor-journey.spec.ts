@@ -6,7 +6,10 @@ const EMAIL_DIR = path.join(process.cwd(), ".local-email");
 
 async function latestMagicLink(to: string): Promise<string> {
   for (let attempt = 0; attempt < 20; attempt++) {
-    const files = (await readdir(EMAIL_DIR).catch(() => [])).filter((f) => f.endsWith("-magic-link.json")).sort().reverse();
+    const files = (await readdir(EMAIL_DIR).catch(() => []))
+      .filter((f) => f.endsWith("-magic-link.json"))
+      .sort()
+      .reverse();
     for (const file of files) {
       const email = JSON.parse(await readFile(path.join(EMAIL_DIR, file), "utf8"));
       if (email.to === to) return email.text.match(/(http\S+#token=[\w.-]+)/)[1];
