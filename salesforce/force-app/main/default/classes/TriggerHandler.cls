@@ -3,6 +3,9 @@
  * which dispatches to the overridden method for the current operation.
  * Handlers can be bypassed by name (used by the delete-wallet script and by tests).
  */
+@SuppressWarnings(
+  'PMD.EmptyStatementBlock'
+) // The operation hooks are no-ops until a handler overrides them.
 public virtual class TriggerHandler {
   private static Set<String> bypassedHandlers = new Set<String>();
 

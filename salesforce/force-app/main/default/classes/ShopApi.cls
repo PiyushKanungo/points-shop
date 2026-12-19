@@ -7,6 +7,14 @@
 global with sharing class ShopApi {
   private static final String PREFIX = '/shop/v1/';
 
+  /** Path segments that are followed by a record ID or key, and the placeholder each becomes. */
+  private static final Map<String, String> PLACEHOLDERS = new Map<String, String>{
+    'wallets' => ':walletId',
+    'orders' => ':orderId',
+    'notices' => ':orderId',
+    'tasks' => ':taskKey'
+  };
+
   @TestVisible
   private static Exception forceException;
 
@@ -42,7 +50,7 @@ global with sharing class ShopApi {
         )
       );
     } catch (Exception e) {
-      System.debug(
+      System.debug( // NOPMD: the only record of an unexpected failure
         LoggingLevel.ERROR,
         'ShopApi ' + method + ' failed: ' + e.getMessage() + '\n' + e.getStackTraceString()
       );
@@ -71,27 +79,58 @@ global with sharing class ShopApi {
     }
   }
 
+  /**
+   * The route a request matches, written the way the routes below are, for example
+   * 'POST wallets/:walletId/checkout'.
+   */
+  @TestVisible
+  private static String routeOf(String method, List<String> path) {
+    List<String> parts = new List<String>();
+    for (Integer i = 0; i < path.size(); i++) {
+      String placeholder = i > 0 ? PLACEHOLDERS.get(path[i - 1]) : null;
+      parts.add(placeholder == null ? path[i] : placeholder);
+    }
+    return method + ' ' + String.join(parts, '/');
+  }
+
   private static Object route(String method, List<String> path, Blob body) {
-    Integer n = path.size();
-    if (method == 'GET') {
-      if (n == 1 && path[0] == 'catalog') {
+    String route = routeOf(method, path);
+    if (route.startsWith('GET ')) {
+      return routeRead(route, path);
+    }
+    if (route.startsWith('POST wallets/')) {
+      return routeWallet(route, path, body);
+    }
+    return routeService(route, path, body);
+  }
+
+  /** Read-only endpoints. */
+  private static Object routeRead(String route, List<String> path) {
+    switch on route {
+      when 'GET catalog' {
         return CatalogService.getCatalog();
       }
-      if (n >= 2 && path[0] == 'wallets') {
-        Id walletId = toId(path[1], Wallet__c.SObjectType);
-        if (n == 2) {
-          return new Map<String, Object>{ 'wallet' => WalletService.getWallet(walletId) };
-        }
-        if (n == 3 && path[2] == 'orders') {
-          return new Map<String, Object>{ 'orders' => OrderService.listOrders(walletId) };
-        }
-        if (n == 4 && path[2] == 'orders') {
-          Id orderId = toId(path[3], Shop_Order__c.SObjectType);
-          return new Map<String, Object>{ 'order' => OrderService.getOrder(walletId, orderId) };
-        }
+      when 'GET wallets/:walletId' {
+        return new Map<String, Object>{ 'wallet' => WalletService.getWallet(walletId(path)) };
       }
-    } else if (method == 'POST') {
-      if (n == 2 && path[0] == 'auth' && path[1] == 'verify') {
+      when 'GET wallets/:walletId/orders' {
+        return new Map<String, Object>{ 'orders' => OrderService.listOrders(walletId(path)) };
+      }
+      when 'GET wallets/:walletId/orders/:orderId' {
+        return new Map<String, Object>{
+          'order' => OrderService.getOrder(walletId(path), orderId(path, 3))
+        };
+      }
+      when else {
+        throw notFound();
+      }
+    }
+  }
+
+  /** Endpoints that act for the storefront itself rather than for one wallet. */
+  private static Object routeService(String route, List<String> path, Blob body) {
+    switch on route {
+      when 'POST auth/verify' {
         ShopDtos.VerifyRequest r = (ShopDtos.VerifyRequest) parse(
           body,
           ShopDtos.VerifyRequest.class,
@@ -99,122 +138,155 @@ global with sharing class ShopApi {
         );
         return WalletService.verifySignIn(r.email, r.issuedAt, r.referralCode);
       }
-      if (n == 3 && path[0] == 'notices') {
-        Id noticeOrderId = toId(path[1], Shop_Order__c.SObjectType);
-        if (path[2] == 'claim') {
-          OrderNotifier.Claim claim = OrderNotifier.claim(noticeOrderId);
-          return new Map<String, Object>{
-            'due' => claim.due,
-            'email' => claim.email,
-            'order' => claim.shopOrder
-          };
-        }
-        if (path[2] == 'release') {
-          OrderNotifier.release(noticeOrderId);
-          return new Map<String, Object>{ 'ok' => true };
-        }
-      }
-      if (n == 1 && path[0] == 'limit') {
+      when 'POST limit' {
         return RateLimitService.check(
           (RateLimitService.Request) parse(body, RateLimitService.Request.class, false)
         );
       }
-      if (n == 2 && path[0] == 'chat' && path[1] == 'guest') {
-        ShopDtos.ChatRequest r = (ShopDtos.ChatRequest) parse(body, ShopDtos.ChatRequest.class, false);
-        return ConciergeService.sendGuest(r.sessionId, r.text);
-      }
-      if (n == 1 && path[0] == 'email') {
+      when 'POST email' {
         ShopEmailService.send(
           (ShopEmailService.Request) parse(body, ShopEmailService.Request.class, false)
         );
         return new Map<String, Object>{ 'ok' => true };
       }
-      if (n >= 3 && path[0] == 'wallets') {
-        Id walletId = toId(path[1], Wallet__c.SObjectType);
-        if (n == 4 && path[2] == 'chat' && path[3] == 'start') {
-          return ConciergeService.start(walletId);
-        }
-        if (n == 4 && path[2] == 'chat' && path[3] == 'message') {
-          ShopDtos.ChatRequest r = (ShopDtos.ChatRequest) parse(
-            body,
-            ShopDtos.ChatRequest.class,
-            false
-          );
-          return ConciergeService.send(walletId, r.chatKey, r.sessionId, r.text);
-        }
-        if (n == 4 && path[2] == 'tasks') {
-          ShopDtos.TaskRequest r = (ShopDtos.TaskRequest) parse(
-            body,
-            ShopDtos.TaskRequest.class,
-            true
-          );
-          return EarnService.completeTask(walletId, path[3], r.evidence);
-        }
-        if (n == 3 && path[2] == 'checkout') {
-          ShopDtos.CheckoutRequest r = (ShopDtos.CheckoutRequest) parse(
-            body,
-            ShopDtos.CheckoutRequest.class,
-            false
-          );
-          return CheckoutService.checkout(walletId, r.checkoutKey, r.offerings);
-        }
-        if (n == 5 && path[2] == 'orders') {
-          return routeOrderAction(
-            walletId,
-            toId(path[3], Shop_Order__c.SObjectType),
-            path[4],
-            body
-          );
-        }
+      when 'POST chat/guest' {
+        ShopDtos.ChatRequest r = (ShopDtos.ChatRequest) parse(
+          body,
+          ShopDtos.ChatRequest.class,
+          false
+        );
+        return ConciergeService.sendGuest(r.sessionId, r.text);
+      }
+      when 'POST notices/:orderId/claim' {
+        OrderNotifier.Claim claim = OrderNotifier.claim(orderId(path, 1));
+        return new Map<String, Object>{
+          'due' => claim.due,
+          'email' => claim.email,
+          'order' => claim.shopOrder
+        };
+      }
+      when 'POST notices/:orderId/release' {
+        OrderNotifier.release(orderId(path, 1));
+        return new Map<String, Object>{ 'ok' => true };
+      }
+      when else {
+        throw notFound();
       }
     }
-    throw new ShopException(ShopException.NOT_FOUND, 'No such endpoint.');
   }
 
-  private static Object routeOrderAction(Id walletId, Id orderId, String action, Blob body) {
-    if (action == 'details') {
-      ShopDtos.DetailsRequest r = (ShopDtos.DetailsRequest) parse(
-        body,
-        ShopDtos.DetailsRequest.class,
-        false
-      );
-      return new Map<String, Object>{
-        'order' => OrderService.saveDetails(walletId, orderId, r.question, r.resumeUrl)
-      };
+  /** Endpoints that change one wallet. The wallet ID comes from the storefront's signed session. */
+  private static Object routeWallet(String route, List<String> path, Blob body) {
+    Id walletId = walletId(path);
+    switch on route {
+      when 'POST wallets/:walletId/chat/start' {
+        return ConciergeService.start(walletId);
+      }
+      when 'POST wallets/:walletId/chat/message' {
+        ShopDtos.ChatRequest r = (ShopDtos.ChatRequest) parse(
+          body,
+          ShopDtos.ChatRequest.class,
+          false
+        );
+        return ConciergeService.send(walletId, r.chatKey, r.sessionId, r.text);
+      }
+      when 'POST wallets/:walletId/tasks/:taskKey' {
+        ShopDtos.TaskRequest r = (ShopDtos.TaskRequest) parse(
+          body,
+          ShopDtos.TaskRequest.class,
+          true
+        );
+        return EarnService.completeTask(walletId, path[3], r.evidence);
+      }
+      when 'POST wallets/:walletId/checkout' {
+        ShopDtos.CheckoutRequest r = (ShopDtos.CheckoutRequest) parse(
+          body,
+          ShopDtos.CheckoutRequest.class,
+          false
+        );
+        return CheckoutService.checkout(walletId, r.checkoutKey, r.offerings);
+      }
+      when 'POST wallets/:walletId/orders/:orderId/details',
+        'POST wallets/:walletId/orders/:orderId/resume',
+        'POST wallets/:walletId/orders/:orderId/booking',
+        'POST wallets/:walletId/orders/:orderId/review' {
+        return routeOrderAction(walletId, path, body);
+      }
+      when else {
+        throw notFound();
+      }
     }
-    if (action == 'resume') {
-      ShopDtos.ResumeRequest r = (ShopDtos.ResumeRequest) parse(
-        body,
-        ShopDtos.ResumeRequest.class,
-        false
-      );
-      return new Map<String, Object>{ 'order' => ResumeService.save(walletId, orderId, r.pdf) };
+  }
+
+  /** Actions on one order of the wallet: path is wallets/:walletId/orders/:orderId/:action. */
+  private static Object routeOrderAction(Id walletId, List<String> path, Blob body) {
+    Id orderId = orderId(path, 3);
+    switch on path[4] {
+      when 'details' {
+        ShopDtos.DetailsRequest r = (ShopDtos.DetailsRequest) parse(
+          body,
+          ShopDtos.DetailsRequest.class,
+          false
+        );
+        return orderResponse(OrderService.saveDetails(walletId, orderId, r.question, r.resumeUrl));
+      }
+      when 'resume' {
+        ShopDtos.ResumeRequest r = (ShopDtos.ResumeRequest) parse(
+          body,
+          ShopDtos.ResumeRequest.class,
+          false
+        );
+        return orderResponse(ResumeService.save(walletId, orderId, r.pdf));
+      }
+      when 'booking' {
+        ShopDtos.BookingRequest r = (ShopDtos.BookingRequest) parse(
+          body,
+          ShopDtos.BookingRequest.class,
+          false
+        );
+        return orderResponse(
+          OrderService.saveBooking(walletId, orderId, r.bookingUid, r.bookingStart)
+        );
+      }
+      when 'review' {
+        ShopDtos.ReviewRequest r = (ShopDtos.ReviewRequest) parse(
+          body,
+          ShopDtos.ReviewRequest.class,
+          false
+        );
+        ShopDtos.ReviewResult result = OrderService.submitReview(
+          walletId,
+          orderId,
+          r.rating,
+          r.text
+        );
+        return new Map<String, Object>{
+          'order' => result.orderDto,
+          'pointsAwarded' => result.pointsAwarded,
+          'replay' => result.replay,
+          'balance' => result.balance
+        };
+      }
+      when else {
+        throw notFound();
+      }
     }
-    if (action == 'booking') {
-      ShopDtos.BookingRequest r = (ShopDtos.BookingRequest) parse(
-        body,
-        ShopDtos.BookingRequest.class,
-        false
-      );
-      return new Map<String, Object>{
-        'order' => OrderService.saveBooking(walletId, orderId, r.bookingUid, r.bookingStart)
-      };
-    }
-    if (action == 'review') {
-      ShopDtos.ReviewRequest r = (ShopDtos.ReviewRequest) parse(
-        body,
-        ShopDtos.ReviewRequest.class,
-        false
-      );
-      ShopDtos.ReviewResult result = OrderService.submitReview(walletId, orderId, r.rating, r.text);
-      return new Map<String, Object>{
-        'order' => result.orderDto,
-        'pointsAwarded' => result.pointsAwarded,
-        'replay' => result.replay,
-        'balance' => result.balance
-      };
-    }
-    throw new ShopException(ShopException.NOT_FOUND, 'No such endpoint.');
+  }
+
+  private static Map<String, Object> orderResponse(Object orderDto) {
+    return new Map<String, Object>{ 'order' => orderDto };
+  }
+
+  private static Id walletId(List<String> path) {
+    return toId(path[1], Wallet__c.SObjectType);
+  }
+
+  private static Id orderId(List<String> path, Integer index) {
+    return toId(path[index], Shop_Order__c.SObjectType);
+  }
+
+  private static ShopException notFound() {
+    return new ShopException(ShopException.NOT_FOUND, 'No such endpoint.');
   }
 
   @TestVisible

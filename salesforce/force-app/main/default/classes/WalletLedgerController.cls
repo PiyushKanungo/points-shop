@@ -131,6 +131,35 @@ public with sharing class WalletLedgerController {
     String reason,
     String requestKey
   ) {
+    requireValidAdjustment(walletId, amount, reason, requestKey);
+    try {
+      LedgerService.post(
+        new LedgerService.Posting(
+          walletId,
+          amount,
+          LedgerService.ADJUSTMENT,
+          reason.trim(),
+          'adjust:' + walletId + ':' + requestKey,
+          null,
+          null
+        )
+      );
+    } catch (ShopException e) {
+      if (e.code == ShopException.INSUFFICIENT_POINTS) {
+        throw fail('This deduction would make the balance negative.');
+      }
+      throw fail(e.getMessage());
+    }
+    return LedgerService.balanceOf(walletId);
+  }
+
+  /** Throws the message the component shows when the user or the adjustment isn't allowed. */
+  private static void requireValidAdjustment(
+    Id walletId,
+    Integer amount,
+    String reason,
+    String requestKey
+  ) {
     if (!hasAdjustPermission()) {
       throw fail('You do not have permission to adjust points.');
     }
@@ -152,26 +181,6 @@ public with sharing class WalletLedgerController {
     if ([SELECT COUNT() FROM Wallet__c WHERE Id = :walletId WITH USER_MODE] == 0) {
       throw fail('Wallet not found.');
     }
-
-    try {
-      LedgerService.post(
-        new LedgerService.Posting(
-          walletId,
-          amount,
-          LedgerService.ADJUSTMENT,
-          reason.trim(),
-          'adjust:' + walletId + ':' + requestKey,
-          null,
-          null
-        )
-      );
-    } catch (ShopException e) {
-      if (e.code == ShopException.INSUFFICIENT_POINTS) {
-        throw fail('This deduction would make the balance negative.');
-      }
-      throw fail(e.getMessage());
-    }
-    return LedgerService.balanceOf(walletId);
   }
 
   @TestVisible

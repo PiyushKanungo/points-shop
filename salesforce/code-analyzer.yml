@@ -1,0 +1,19 @@
+# Salesforce Code Analyzer settings. CI runs the Recommended rules and fails on High or Critical.
+# Rules turned off here are deliberate choices for this project, each with the reason.
+
+ignores:
+  files:
+    # Jest tests run in Node, not on the platform; Jest's own setup covers them.
+    - "**/lwc/**/__tests__/**"
+
+rules:
+  pmd:
+    # Tests run as the user who deploys, like the integration user in production; the tests that
+    # depend on permissions (WalletLedgerControllerTest) use System.runAs explicitly.
+    ApexUnitTestClassShouldHaveRunAs:
+      tags: ["NotUsed"]
+    # Public methods carry a doc comment where their behaviour isn't obvious from the name.
+    # DTO fields and @InvocableVariable labels describe themselves, so the per-member
+    # @param/@return format this rule asks for would repeat the signature.
+    ApexDoc:
+      tags: ["NotUsed"]

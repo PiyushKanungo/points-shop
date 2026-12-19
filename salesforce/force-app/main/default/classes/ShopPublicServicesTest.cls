@@ -124,7 +124,10 @@ private class ShopPublicServicesTest {
     Shop_Order__c saved = [SELECT Status__c, Resume_Url__c FROM Shop_Order__c];
     Assert.areEqual(OrderService.IN_PROGRESS, saved.Status__c);
     Assert.isTrue(saved.Resume_Url__c.contains('/ContentDocument/'));
-    Assert.areEqual(1, [SELECT COUNT() FROM ContentVersion WHERE FirstPublishLocationId = :shopOrder.Id]);
+    Assert.areEqual(
+      1,
+      [SELECT COUNT() FROM ContentVersion WHERE FirstPublishLocationId = :shopOrder.Id]
+    );
     Assert.areEqual(409, post(path, pdf('%PDF-1.4 test')));
   }
 

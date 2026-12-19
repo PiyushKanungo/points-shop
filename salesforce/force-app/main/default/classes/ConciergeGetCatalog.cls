@@ -37,39 +37,52 @@ public without sharing class ConciergeGetCatalog {
   )
   public static List<Output> run(List<Input> inputs) {
     ShopDtos.CatalogDto catalog = CatalogService.getCatalog();
-    List<String> offeringLines = new List<String>();
-    for (ShopDtos.OfferingDto o : catalog.offerings) {
-      offeringLines.add(
-        'slug=' + o.slug + ' | ' + o.name + ' | ' + o.pointsPrice + ' points | ' + o.deliveryPromise
-      );
-    }
-
+    String offerings = describeOfferings(catalog.offerings);
     List<Output> results = new List<Output>();
     for (Input input : inputs) {
       Output output = new Output();
-      output.offerings = String.join(offeringLines, '\n');
+      output.offerings = offerings;
       output.balance = 0;
-      Map<String, Integer> done = new Map<String, Integer>();
+      Map<String, Integer> taskCounts = new Map<String, Integer>();
       Id walletId = ConciergeService.walletFor(input.sessionKey);
       if (walletId != null) {
         try {
           ShopDtos.WalletDto wallet = WalletService.getWallet(walletId);
           output.balance = wallet.balance;
-          done = wallet.taskCounts;
+          taskCounts = wallet.taskCounts;
         } catch (Exception e) {
           output.balance = 0;
         }
       }
-      List<String> taskLines = new List<String>();
-      for (ShopDtos.TaskDto t : catalog.tasks) {
-        Integer count = done.containsKey(t.key) ? done.get(t.key) : 0;
-        if (count < t.maxPerWallet && t.verification != 'System' && t.verification != 'Review') {
-          taskLines.add(t.name + ' (+' + t.points + ' points)');
-        }
-      }
-      output.tasksLeft = taskLines.isEmpty() ? 'All tasks done.' : String.join(taskLines, '\n');
+      output.tasksLeft = describeTasksLeft(catalog.tasks, taskCounts);
       results.add(output);
     }
     return results;
+  }
+
+  /** One line per offering, with the slug the order action needs. */
+  private static String describeOfferings(List<ShopDtos.OfferingDto> offerings) {
+    List<String> lines = new List<String>();
+    for (ShopDtos.OfferingDto o : offerings) {
+      lines.add(
+        'slug=' + o.slug + ' | ' + o.name + ' | ' + o.pointsPrice + ' points | ' + o.deliveryPromise
+      );
+    }
+    return String.join(lines, '\n');
+  }
+
+  /** Tasks the visitor can still do themselves; sign-up and reviews happen on their own. */
+  private static String describeTasksLeft(
+    List<ShopDtos.TaskDto> tasks,
+    Map<String, Integer> taskCounts
+  ) {
+    List<String> lines = new List<String>();
+    for (ShopDtos.TaskDto t : tasks) {
+      Integer count = taskCounts.containsKey(t.key) ? taskCounts.get(t.key) : 0;
+      if (count < t.maxPerWallet && t.verification != 'System' && t.verification != 'Review') {
+        lines.add(t.name + ' (+' + t.points + ' points)');
+      }
+    }
+    return lines.isEmpty() ? 'All tasks done.' : String.join(lines, '\n');
   }
 }

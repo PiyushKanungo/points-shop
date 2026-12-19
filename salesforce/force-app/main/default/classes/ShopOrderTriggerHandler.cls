@@ -38,6 +38,7 @@ public with sharing class ShopOrderTriggerHandler extends TriggerHandler {
       SELECT Shop_Order__c orderId, SUM(Amount__c) total
       FROM Points_Ledger__c
       WHERE Shop_Order__c IN :cancelledOrders.keySet() AND Entry_Type__c = :LedgerService.REDEEM
+      WITH SYSTEM_MODE
       GROUP BY Shop_Order__c
     ]) {
       Decimal total = (Decimal) row.get('total');

@@ -68,39 +68,44 @@ public inherited sharing class OrderService {
       Shop_Order__c shopOrder = load(walletId, orderId);
       requireStatus(shopOrder, AWAITING_DETAILS);
 
-      String fulfilmentType = shopOrder.Service__r.Fulfilment_Type__c;
       if (hasQuestion) {
-        String text = question.trim();
-        if (fulfilmentType != 'Question') {
-          throw new ShopException(ShopException.VALIDATION, 'This order does not take a question.');
-        }
-        if (text.length() < MIN_QUESTION || text.length() > MAX_QUESTION) {
-          throw new ShopException(
-            ShopException.VALIDATION,
-            'The question must be 20 to 2,000 characters.'
-          );
-        }
-        shopOrder.Question__c = text;
+        setQuestion(shopOrder, question.trim());
       } else {
-        String url = resumeUrl.trim();
-        if (fulfilmentType != 'Resume') {
-          throw new ShopException(ShopException.VALIDATION, 'This order does not take a resume.');
-        }
-        if (!url.startsWith('https://') || url.length() > 255) {
-          throw new ShopException(
-            ShopException.VALIDATION,
-            'The resume URL must be an https URL of 255 characters or fewer.'
-          );
-        }
-        shopOrder.Resume_Url__c = url;
+        setResumeUrl(shopOrder, resumeUrl.trim());
       }
       shopOrder.Status__c = IN_PROGRESS;
-      update shopOrder;
+      update as system shopOrder;
       return ShopDtos.toDto(load(walletId, orderId));
     } catch (Exception e) {
       Database.rollback(sp);
       throw e;
     }
+  }
+
+  private static void setQuestion(Shop_Order__c shopOrder, String text) {
+    if (shopOrder.Service__r.Fulfilment_Type__c != 'Question') {
+      throw new ShopException(ShopException.VALIDATION, 'This order does not take a question.');
+    }
+    if (text.length() < MIN_QUESTION || text.length() > MAX_QUESTION) {
+      throw new ShopException(
+        ShopException.VALIDATION,
+        'The question must be 20 to 2,000 characters.'
+      );
+    }
+    shopOrder.Question__c = text;
+  }
+
+  private static void setResumeUrl(Shop_Order__c shopOrder, String url) {
+    if (shopOrder.Service__r.Fulfilment_Type__c != 'Resume') {
+      throw new ShopException(ShopException.VALIDATION, 'This order does not take a resume.');
+    }
+    if (!url.startsWith('https://') || url.length() > 255) {
+      throw new ShopException(
+        ShopException.VALIDATION,
+        'The resume URL must be an https URL of 255 characters or fewer.'
+      );
+    }
+    shopOrder.Resume_Url__c = url;
   }
 
   /** Called only by the Cal.com webhook route. A repeat of the same booking returns the order. */
@@ -130,7 +135,7 @@ public inherited sharing class OrderService {
       shopOrder.Booking_Uid__c = bookingUid;
       shopOrder.Booking_Start__c = bookingStart;
       shopOrder.Status__c = IN_PROGRESS;
-      update shopOrder;
+      update as system shopOrder;
       return ShopDtos.toDto(load(walletId, orderId));
     } catch (Exception e) {
       Database.rollback(sp);
@@ -164,7 +169,10 @@ public inherited sharing class OrderService {
 
       ShopDtos.ReviewResult result = new ShopDtos.ReviewResult();
       String key = EarnService.completionKey(walletId, 'review', String.valueOf(orderId));
-      if (![SELECT Id FROM Task_Completion__c WHERE Completion_Key__c = :key].isEmpty()) {
+      if (
+        ![SELECT Id FROM Task_Completion__c WHERE Completion_Key__c = :key WITH SYSTEM_MODE]
+          .isEmpty()
+      ) {
         result.orderDto = ShopDtos.toDto(shopOrder);
         result.pointsAwarded = 0;
         result.replay = true;
@@ -178,7 +186,7 @@ public inherited sharing class OrderService {
 
       shopOrder.Review_Rating__c = rating;
       shopOrder.Review_Text__c = String.isBlank(text) ? null : text.trim();
-      update shopOrder;
+      update as system shopOrder;
 
       result.pointsAwarded = EarnService.awardSystemTask(
         walletId,
@@ -216,7 +224,7 @@ public inherited sharing class OrderService {
   }
 
   private static void assertWalletExists(Id walletId) {
-    if ([SELECT COUNT() FROM Wallet__c WHERE Id = :walletId] == 0) {
+    if ([SELECT COUNT() FROM Wallet__c WHERE Id = :walletId WITH SYSTEM_MODE] == 0) {
       throw new ShopException(ShopException.NOT_FOUND, 'Wallet not found.');
     }
   }

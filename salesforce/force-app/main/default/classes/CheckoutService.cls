@@ -21,27 +21,52 @@ public inherited sharing class CheckoutService {
     Savepoint sp = Database.setSavepoint();
     try {
       validate(checkoutKey, slugs);
-      LedgerService.lockWallets(new Set<Id>{ walletId });
+      return new Basket(walletId, checkoutKey, slugs).place();
+    } catch (Exception e) {
+      Database.rollback(sp);
+      throw e;
+    }
+  }
 
-      ShopDtos.CheckoutResult result = new ShopDtos.CheckoutResult();
-      List<Shop_Order__c> existing = OrderService.queryOrders(
+  /** One checkout request: the wallet paying, the client's checkout key and the offerings' slugs. */
+  private inherited sharing class Basket {
+    private final Id walletId;
+    private final String checkoutKey;
+    private final List<String> slugs;
+
+    private Basket(Id walletId, String checkoutKey, List<String> slugs) {
+      this.walletId = walletId;
+      this.checkoutKey = checkoutKey;
+      this.slugs = slugs;
+    }
+
+    /** Places the orders, or returns the ones a previous identical request placed. */
+    private ShopDtos.CheckoutResult place() {
+      LedgerService.lockWallets(new Set<Id>{ walletId });
+      List<Shop_Order__c> earlier = OrderService.queryOrders(
         'WHERE Wallet__c = :walletId AND Checkout_Key__c = :checkoutKey ORDER BY Name ASC',
         new Map<String, Object>{ 'walletId' => walletId, 'checkoutKey' => checkoutKey }
       );
-      if (!existing.isEmpty()) {
-        for (Shop_Order__c shopOrder : existing) {
-          result.orders.add(ShopDtos.toDto(shopOrder));
-        }
-        result.replay = true;
-        result.balance = LedgerService.balanceOf(walletId);
-        return result;
+      if (!earlier.isEmpty()) {
+        return result(earlier, true);
       }
+      List<Shop_Order__c> orders = insertOrders(pricedOfferings());
+      redeem(orders);
+      List<Shop_Order__c> placed = OrderService.queryOrders(
+        'WHERE Id IN :ids ORDER BY Name ASC',
+        new Map<String, Object>{ 'ids' => new Map<Id, Shop_Order__c>(orders).keySet() }
+      );
+      return result(placed, false);
+    }
 
+    /** The active offerings by slug. Throws when one is missing or the wallet can't pay for all. */
+    private Map<String, Service__c> pricedOfferings() {
       Map<String, Service__c> offeringsBySlug = new Map<String, Service__c>();
       for (Service__c s : [
         SELECT Id, Name, Slug__c, Points_Price__c
         FROM Service__c
         WHERE Slug__c IN :slugs AND Active__c = TRUE
+        WITH SYSTEM_MODE
       ]) {
         offeringsBySlug.put(s.Slug__c, s);
       }
@@ -56,9 +81,13 @@ public inherited sharing class CheckoutService {
       if (LedgerService.balanceOf(walletId) < total) {
         throw new ShopException(ShopException.INSUFFICIENT_POINTS, 'Not enough points.');
       }
+      return offeringsBySlug;
+    }
 
+    private List<Shop_Order__c> insertOrders(Map<String, Service__c> offeringsBySlug) {
       // Orders placed by the concierge must stay visible to the storefront's user.
-      Id walletOwner = [SELECT OwnerId FROM Wallet__c WHERE Id = :walletId].OwnerId;
+      Id walletOwner = [SELECT OwnerId FROM Wallet__c WHERE Id = :walletId WITH SYSTEM_MODE]
+      .OwnerId;
       List<Shop_Order__c> orders = new List<Shop_Order__c>();
       for (String slug : slugs) {
         Service__c offering = offeringsBySlug.get(slug);
@@ -70,21 +99,27 @@ public inherited sharing class CheckoutService {
             Order_Key__c = orderKey(walletId, checkoutKey, slug),
             Checkout_Key__c = checkoutKey,
             Points_Spent__c = offering.Points_Price__c,
-            Status__c = 'Awaiting Details'
+            Status__c = OrderService.AWAITING_DETAILS
           )
         );
       }
-      insert orders;
+      insert as system orders;
       if (failAfterOrderInsert) {
         throw new ShopException(ShopException.INTERNAL, 'Forced failure');
       }
+      return orders;
+    }
 
-      Map<Id, Shop_Order__c> inserted = new Map<Id, Shop_Order__c>(
-        [SELECT Id, Name, Order_Key__c, Points_Spent__c FROM Shop_Order__c WHERE Id IN :orders]
-      );
+    /** Posts one Redeem entry per order; the ledger refuses it if the balance would go negative. */
+    private void redeem(List<Shop_Order__c> orders) {
       List<LedgerService.Posting> redeems = new List<LedgerService.Posting>();
-      for (Shop_Order__c shopOrder : orders) {
-        Shop_Order__c saved = inserted.get(shopOrder.Id);
+      for (Shop_Order__c saved : [
+        SELECT Id, Name, Order_Key__c, Points_Spent__c
+        FROM Shop_Order__c
+        WHERE Id IN :orders
+        WITH SYSTEM_MODE
+        ORDER BY Name ASC
+      ]) {
         redeems.add(
           new LedgerService.Posting(
             walletId,
@@ -98,21 +133,16 @@ public inherited sharing class CheckoutService {
         );
       }
       LedgerService.postAll(redeems);
+    }
 
-      for (
-        Shop_Order__c shopOrder : OrderService.queryOrders(
-          'WHERE Id IN :ids ORDER BY Name ASC',
-          new Map<String, Object>{ 'ids' => inserted.keySet() }
-        )
-      ) {
+    private ShopDtos.CheckoutResult result(List<Shop_Order__c> orders, Boolean replay) {
+      ShopDtos.CheckoutResult result = new ShopDtos.CheckoutResult();
+      for (Shop_Order__c shopOrder : orders) {
         result.orders.add(ShopDtos.toDto(shopOrder));
       }
-      result.replay = false;
+      result.replay = replay;
       result.balance = LedgerService.balanceOf(walletId);
       return result;
-    } catch (Exception e) {
-      Database.rollback(sp);
-      throw e;
     }
   }
 

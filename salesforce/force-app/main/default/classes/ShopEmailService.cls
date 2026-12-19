@@ -22,7 +22,10 @@ public without sharing class ShopEmailService {
       String.isBlank(request.subject) ||
       String.isBlank(request.html)
     ) {
-      throw new ShopException(ShopException.VALIDATION, 'A single address, subject and body are required.');
+      throw new ShopException(
+        ShopException.VALIDATION,
+        'A single address, subject and body are required.'
+      );
     }
     lastSent = true;
     Flow.Interview.createInterview(
@@ -37,11 +40,17 @@ public without sharing class ShopEmailService {
   }
 
   private static String ownerEmail() {
-    List<Service__c> offerings = [SELECT OwnerId FROM Service__c WHERE Active__c = TRUE LIMIT 1];
+    List<Service__c> offerings = [
+      SELECT OwnerId
+      FROM Service__c
+      WHERE Active__c = TRUE
+      WITH SYSTEM_MODE
+      LIMIT 1
+    ];
     if (offerings.isEmpty()) {
       return null;
     }
-    List<User> users = [SELECT Email FROM User WHERE Id = :offerings[0].OwnerId];
+    List<User> users = [SELECT Email FROM User WHERE Id = :offerings[0].OwnerId WITH SYSTEM_MODE];
     return users.isEmpty() ? null : users[0].Email;
   }
 }

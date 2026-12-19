@@ -66,6 +66,7 @@ public inherited sharing class EarnService {
       SELECT Id
       FROM Task_Completion__c
       WHERE Completion_Key__c = :key
+      WITH SYSTEM_MODE
     ];
     if (!existing.isEmpty()) {
       result.pointsAwarded = 0;
@@ -78,6 +79,7 @@ public inherited sharing class EarnService {
       SELECT COUNT()
       FROM Task_Completion__c
       WHERE Wallet__c = :walletId AND Earn_Task__c = :task.Id
+      WITH SYSTEM_MODE
     ];
     if (done >= ShopDtos.toInt(task.Max_Per_Wallet__c)) {
       throw new ShopException(
@@ -94,7 +96,7 @@ public inherited sharing class EarnService {
       Evidence__c = evidence,
       Points_Awarded__c = points
     );
-    insert completion;
+    insert as system completion;
 
     LedgerService.post(
       new LedgerService.Posting(
@@ -119,6 +121,7 @@ public inherited sharing class EarnService {
       SELECT Id, Name, Key__c, Points__c, Verification__c, Max_Per_Wallet__c
       FROM Earn_Task__c
       WHERE Key__c = :taskKey AND Active__c = TRUE
+      WITH SYSTEM_MODE
       LIMIT 1
     ];
     if (tasks.isEmpty()) {

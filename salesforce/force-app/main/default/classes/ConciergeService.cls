@@ -25,7 +25,7 @@ public without sharing class ConciergeService {
     load(walletId);
     StartResult result = new StartResult();
     result.chatKey = EncodingUtil.convertToHex(Crypto.generateAesKey(128));
-    update new Wallet__c(Id = walletId, Chat_Key__c = result.chatKey);
+    update as system new Wallet__c(Id = walletId, Chat_Key__c = result.chatKey);
     return result;
   }
 
@@ -35,7 +35,11 @@ public without sharing class ConciergeService {
       throw new ShopException(ShopException.VALIDATION, 'Messages must be 1 to 500 characters.');
     }
     Wallet__c wallet = load(walletId);
-    if (String.isBlank(chatKey) || wallet.Chat_Key__c == null || !wallet.Chat_Key__c.equals(chatKey)) {
+    if (
+      String.isBlank(chatKey) ||
+      wallet.Chat_Key__c == null ||
+      !wallet.Chat_Key__c.equals(chatKey)
+    ) {
       throw new ShopException(ShopException.INVALID_STATE, 'This chat has ended. Start a new one.');
     }
     Boolean sameDay = wallet.Chat_Day__c == Date.today();
@@ -47,7 +51,11 @@ public without sharing class ConciergeService {
       );
     }
     MessageResult result = ask('[chatKey=' + chatKey + ']\n' + message, sessionId);
-    update new Wallet__c(Id = walletId, Chat_Day__c = Date.today(), Chat_Count__c = used + 1);
+    update as system new Wallet__c(
+      Id = walletId,
+      Chat_Day__c = Date.today(),
+      Chat_Count__c = used + 1
+    );
     return result;
   }
 
@@ -69,7 +77,13 @@ public without sharing class ConciergeService {
     if (String.isBlank(chatKey) || chatKey.length() != 32) {
       return null;
     }
-    for (Wallet__c wallet : [SELECT Id FROM Wallet__c WHERE Chat_Key__c = :chatKey LIMIT 1]) {
+    for (Wallet__c wallet : [
+      SELECT Id
+      FROM Wallet__c
+      WHERE Chat_Key__c = :chatKey
+      WITH SYSTEM_MODE
+      LIMIT 1
+    ]) {
       return wallet.Id;
     }
     return null;
@@ -111,6 +125,7 @@ public without sharing class ConciergeService {
       SELECT Id, Chat_Key__c, Chat_Day__c, Chat_Count__c
       FROM Wallet__c
       WHERE Id = :walletId
+      WITH SYSTEM_MODE
     ];
     if (wallets.isEmpty()) {
       throw new ShopException(ShopException.NOT_FOUND, 'Wallet not found.');

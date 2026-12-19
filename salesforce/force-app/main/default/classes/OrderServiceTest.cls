@@ -147,7 +147,7 @@ private class OrderServiceTest {
     for (Shop_Order__c o : new List<Shop_Order__c>{ delivered, cancelled }) {
       o.Status__c = 'In Progress';
       try {
-        update o;
+        update o; // NOPMD: each locked status is checked on its own
         Assert.fail('Expected a validation error');
       } catch (DmlException e) {
         Assert.isTrue(e.getMessage().contains('cannot change status'));

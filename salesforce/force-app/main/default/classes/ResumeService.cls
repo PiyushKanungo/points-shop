@@ -22,7 +22,10 @@ public without sharing class ResumeService {
         shopOrder.status != OrderService.AWAITING_DETAILS ||
         shopOrder.offering.fulfilmentType != 'Resume'
       ) {
-        throw new ShopException(ShopException.INVALID_STATE, 'This order is not waiting for a resume.');
+        throw new ShopException(
+          ShopException.INVALID_STATE,
+          'This order is not waiting for a resume.'
+        );
       }
       ContentVersion version = new ContentVersion(
         Title = 'Resume ' + shopOrder.orderNumber,
@@ -30,9 +33,14 @@ public without sharing class ResumeService {
         VersionData = pdf,
         FirstPublishLocationId = orderId
       );
-      insert version;
-      String documentId = [SELECT ContentDocumentId FROM ContentVersion WHERE Id = :version.Id]
-        .ContentDocumentId;
+      insert as system version;
+      String documentId = [
+        SELECT ContentDocumentId
+        FROM ContentVersion
+        WHERE Id = :version.Id
+        WITH SYSTEM_MODE
+      ]
+      .ContentDocumentId;
       return OrderService.saveDetails(
         walletId,
         orderId,

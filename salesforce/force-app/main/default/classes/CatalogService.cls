@@ -15,6 +15,7 @@ public inherited sharing class CatalogService {
         Booking_Url__c
       FROM Service__c
       WHERE Active__c = TRUE
+      WITH SYSTEM_MODE
       ORDER BY Sort_Order__c ASC NULLS LAST, Name ASC
     ]) {
       catalog.offerings.add(ShopDtos.toDto(s));
@@ -30,6 +31,7 @@ public inherited sharing class CatalogService {
         Link_Url__c
       FROM Earn_Task__c
       WHERE Active__c = TRUE
+      WITH SYSTEM_MODE
       ORDER BY Sort_Order__c ASC NULLS LAST, Name ASC
     ]) {
       catalog.tasks.add(ShopDtos.toDto(t));

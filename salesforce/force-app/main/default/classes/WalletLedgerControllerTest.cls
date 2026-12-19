@@ -201,6 +201,7 @@ private class WalletLedgerControllerTest {
       assertRejected(wallet.Id, 10, 'Goodwill', '', 'The request key is missing or too long.');
       assertRejected(null, 10, 'Goodwill', 'k4', 'A wallet is required.');
     }
+    Assert.areEqual(0, TestDataFactory.balance(wallet.Id), 'No rejected adjustment was posted');
   }
 
   private static void assertRejected(

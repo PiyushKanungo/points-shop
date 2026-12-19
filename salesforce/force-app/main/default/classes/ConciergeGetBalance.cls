@@ -29,7 +29,9 @@ public without sharing class ConciergeGetBalance {
     for (Input input : inputs) {
       Output output = new Output();
       try {
-        ShopDtos.WalletDto wallet = WalletService.getWallet(ConciergeService.walletFor(input.sessionKey));
+        ShopDtos.WalletDto wallet = WalletService.getWallet(
+          ConciergeService.walletFor(input.sessionKey)
+        );
         output.balance = wallet.balance;
         List<String> lines = new List<String>();
         for (Integer i = 0; i < Math.min(5, wallet.recentEntries.size()); i++) {

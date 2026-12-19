@@ -30,7 +30,7 @@ public without sharing class RateLimitService {
         Count__c = 1,
         Resets_At__c = now.addMinutes(request.windowMinutes)
       );
-      if (Database.insert(row, false).isSuccess()) {
+      if (Database.insert(row, false, AccessLevel.SYSTEM_MODE).isSuccess()) {
         result.allowed = true;
         removeExpired(now);
         return result;
@@ -48,19 +48,32 @@ public without sharing class RateLimitService {
     result.allowed = row.Count__c < request.max;
     if (result.allowed) {
       row.Count__c += 1;
-      update row;
+      update as system row;
     }
     return result;
   }
 
   private static List<Rate_Limit__c> lock(String key) {
-    return [SELECT Id, Count__c, Resets_At__c FROM Rate_Limit__c WHERE Key__c = :key LIMIT 1 FOR UPDATE];
+    return [
+      SELECT Id, Count__c, Resets_At__c
+      FROM Rate_Limit__c
+      WHERE Key__c = :key
+      WITH SYSTEM_MODE
+      LIMIT 1
+      FOR UPDATE
+    ];
   }
 
   private static void removeExpired(Datetime now) {
-    List<Rate_Limit__c> old = [SELECT Id FROM Rate_Limit__c WHERE Resets_At__c < :now LIMIT 100];
+    List<Rate_Limit__c> old = [
+      SELECT Id
+      FROM Rate_Limit__c
+      WHERE Resets_At__c < :now
+      WITH SYSTEM_MODE
+      LIMIT 100
+    ];
     if (!old.isEmpty()) {
-      Database.delete(old, false);
+      Database.delete(old, false, AccessLevel.SYSTEM_MODE);
       Database.emptyRecycleBin(old);
     }
   }

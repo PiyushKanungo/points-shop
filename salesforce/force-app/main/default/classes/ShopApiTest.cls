@@ -32,6 +32,32 @@ private class ShopApiTest {
   }
 
   @IsTest
+  static void requestsAreMatchedToRoutesByShape() {
+    Assert.areEqual('GET catalog', ShopApi.routeOf('GET', new List<String>{ 'catalog' }));
+    Assert.areEqual(
+      'POST wallets/:walletId/tasks/:taskKey',
+      ShopApi.routeOf('POST', new List<String>{ 'wallets', 'a01', 'tasks', 'feedback' })
+    );
+    Assert.areEqual(
+      'POST wallets/:walletId/orders/:orderId/review',
+      ShopApi.routeOf('POST', new List<String>{ 'wallets', 'a01', 'orders', 'a02', 'review' })
+    );
+    Assert.areEqual(
+      'POST notices/:orderId/claim',
+      ShopApi.routeOf('POST', new List<String>{ 'notices', 'a02', 'claim' })
+    );
+  }
+
+  @IsTest
+  static void unknownRoutesAreNotFound() {
+    for (String path : new List<String>{ 'nothing', 'wallets', 'catalog/extra' }) {
+      Map<String, Object> res = call('GET', path, null);
+      Assert.areEqual(404, res.get('_status'), path);
+    }
+    Assert.areEqual(404, call('POST', 'catalog', '{}').get('_status'));
+  }
+
+  @IsTest
   static void catalogReturnsOfferingsAndTasks() {
     Map<String, Object> res = call('GET', 'catalog', null);
     Assert.areEqual(200, res.get('_status'));

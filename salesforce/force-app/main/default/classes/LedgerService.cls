@@ -102,7 +102,13 @@ public inherited sharing class LedgerService {
     if (walletIds == null || walletIds.isEmpty()) {
       return;
     }
-    List<Wallet__c> locked = [SELECT Id FROM Wallet__c WHERE Id IN :walletIds FOR UPDATE];
+    List<Wallet__c> locked = [
+      SELECT Id
+      FROM Wallet__c
+      WHERE Id IN :walletIds
+      WITH SYSTEM_MODE
+      FOR UPDATE
+    ];
     if (locked.size() != walletIds.size()) {
       throw new ShopException(ShopException.NOT_FOUND, 'Wallet not found.');
     }
@@ -110,7 +116,12 @@ public inherited sharing class LedgerService {
 
   /** Current balance of a wallet (0 when it has no entries). */
   public static Integer balanceOf(Id walletId) {
-    List<Wallet__c> wallets = [SELECT Balance__c FROM Wallet__c WHERE Id = :walletId];
+    List<Wallet__c> wallets = [
+      SELECT Balance__c
+      FROM Wallet__c
+      WHERE Id = :walletId
+      WITH SYSTEM_MODE
+    ];
     if (wallets.isEmpty()) {
       throw new ShopException(ShopException.NOT_FOUND, 'Wallet not found.');
     }
@@ -149,6 +160,7 @@ public inherited sharing class LedgerService {
         CreatedDate
       FROM Points_Ledger__c
       WHERE Idempotency_Key__c IN :keys
+      WITH SYSTEM_MODE
     ]) {
       byKey.put(entry.Idempotency_Key__c, entry);
     }
@@ -184,7 +196,7 @@ public inherited sharing class LedgerService {
   private static void insertEntries(List<Points_Ledger__c> entries) {
     isPosting = true;
     try {
-      insert entries;
+      insert as system entries;
     } catch (DmlException e) {
       for (Integer i = 0; i < e.getNumDml(); i++) {
         String message = e.getDmlMessage(i);

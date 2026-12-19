@@ -11,6 +11,14 @@ public inherited sharing class WalletService {
   @TestVisible
   private static final Integer RECENT_ENTRIES = 20;
 
+  /** Set by insertWallet when this transaction created the wallet. */
+  @TestVisible
+  private static Boolean insertedHere = false;
+
+  /** Test hook: forces the first insert attempt to use this referral code (to simulate a clash). */
+  @TestVisible
+  private static String firstReferralCodeForTest;
+
   public static ShopDtos.VerifyResult verifySignIn(
     String email,
     Long issuedAt,
@@ -39,7 +47,7 @@ public inherited sharing class WalletService {
           );
         }
         wallet.Last_Token_Issued_At__c = issuedAt;
-        update wallet;
+        update as system wallet;
       } else {
         EarnService.awardSystemTask(wallet.Id, 'signup', null);
         applyReferral(wallet, referralCode);
@@ -60,6 +68,7 @@ public inherited sharing class WalletService {
       SELECT Id, Email__c, Balance__c, Referral_Code__c
       FROM Wallet__c
       WHERE Id = :walletId
+      WITH SYSTEM_MODE
     ];
     if (wallets.isEmpty()) {
       throw new ShopException(ShopException.NOT_FOUND, 'Wallet not found.');
@@ -75,6 +84,7 @@ public inherited sharing class WalletService {
       SELECT Id, Amount__c, Entry_Type__c, Reason__c, CreatedDate
       FROM Points_Ledger__c
       WHERE Wallet__c = :walletId
+      WITH SYSTEM_MODE
       ORDER BY CreatedDate DESC, Name DESC
       LIMIT :RECENT_ENTRIES
     ]) {
@@ -84,6 +94,7 @@ public inherited sharing class WalletService {
       SELECT Earn_Task__r.Key__c taskKey, COUNT(Id) total
       FROM Task_Completion__c
       WHERE Wallet__c = :walletId
+      WITH SYSTEM_MODE
       GROUP BY Earn_Task__r.Key__c
     ]) {
       dto.taskCounts.put((String) row.get('taskKey'), (Integer) row.get('total'));
@@ -92,10 +103,6 @@ public inherited sharing class WalletService {
   }
 
   // ------------------------------------------------------------------ helpers
-
-  /** Set by insertWallet when this transaction created the wallet. */
-  @TestVisible
-  private static Boolean insertedHere = false;
 
   private static String normaliseEmail(String email) {
     String value = email == null ? '' : email.trim().toLowerCase();
@@ -110,6 +117,7 @@ public inherited sharing class WalletService {
       SELECT Id, Email__c, Last_Token_Issued_At__c, First_Sign_In_At__c, Referred_By__c
       FROM Wallet__c
       WHERE Email__c = :email
+      WITH SYSTEM_MODE
       LIMIT 1
       FOR UPDATE
     ];
@@ -133,7 +141,7 @@ public inherited sharing class WalletService {
     );
     for (Integer attempt = 0; attempt < 2; attempt++) {
       try {
-        insert wallet;
+        insert as system wallet; // NOPMD: at most two tries, to recover from a referral-code clash
         insertedHere = true;
         return wallet;
       } catch (DmlException e) {
@@ -155,10 +163,6 @@ public inherited sharing class WalletService {
     throw new ShopException(ShopException.INTERNAL, 'Could not create the wallet.');
   }
 
-  /** Test hook: forces the first insert attempt to use this referral code (to simulate a clash). */
-  @TestVisible
-  private static String firstReferralCodeForTest;
-
   @TestVisible
   private static String mailbox(String email) {
     String domain = email.substringAfterLast('@');
@@ -179,6 +183,7 @@ public inherited sharing class WalletService {
       SELECT Id, Email__c
       FROM Wallet__c
       WHERE Referral_Code__c = :code AND Id != :wallet.Id
+      WITH SYSTEM_MODE
       LIMIT 1
     ];
     if (referrers.isEmpty()) {
@@ -188,7 +193,7 @@ public inherited sharing class WalletService {
       return; // the same mailbox under a + alias
     }
     // A fresh record: the inserted one still holds a null referral code and would erase it.
-    update new Wallet__c(Id = wallet.Id, Referred_By__c = referrers[0].Id);
+    update as system new Wallet__c(Id = wallet.Id, Referred_By__c = referrers[0].Id);
     try {
       EarnService.awardSystemTask(referrers[0].Id, 'referral', String.valueOf(wallet.Id));
     } catch (ShopException e) {
