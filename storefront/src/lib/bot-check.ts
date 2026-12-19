@@ -23,19 +23,14 @@ export async function assertHuman(request: Request, turnstileToken?: string, has
   if (hasForm && isRealTurnstileKey(env.TURNSTILE_SECRET_KEY)) await verifyTurnstile(turnstileToken, clientIp(request));
 }
 
-/** Counters live in Salesforce under keyed hashes, so no address or IP is stored. */
-async function limit(scope: string, value: string, max: number, windowMinutes: number): Promise<void> {
-  const hash = createHmac("sha256", getEnv().SESSION_SECRET).update(`${scope}:${value}`).digest("hex").slice(0, 60);
-  if (!(await getBackend().allow(hash, max, windowMinutes))) {
-    throw new ShopError("VALIDATION", "Too many attempts. Please try again later.");
-  }
+/** A rate-limit key for the value. Counters live in Salesforce under keyed hashes, so no address or IP is stored. */
+export function rateLimitKey(scope: string, value: string): string {
+  return createHmac("sha256", getEnv().SESSION_SECRET).update(`${scope}:${value}`).digest("hex").slice(0, 60);
 }
 
-/** Limits concierge chats for visitors who aren't signed in: 15 per visitor an hour, 150 a day in total. */
-export async function limitGuestChat(request: Request): Promise<void> {
-  const ip = clientIp(request);
-  if (ip) await limit("guest-chat-ip", ip, 15, 60);
-  await limit("guest-chat-all", "all", 150, 24 * 60);
+async function limit(scope: string, value: string, max: number, windowMinutes: number): Promise<void> {
+  const { allowed } = await getBackend().rateLimit(rateLimitKey(scope, value), max, windowMinutes);
+  if (!allowed) throw new ShopError("RATE_LIMITED", "Too many attempts. Please try again later.");
 }
 
 /** Limits sign-in emails: 5 per address and 20 per visitor an hour, 300 a day in total. */

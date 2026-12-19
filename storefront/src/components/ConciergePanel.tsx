@@ -10,6 +10,29 @@ interface Line {
   text: string;
 }
 
+/** Mirrors ChatAllowance in lib/chat-allowance.ts. */
+interface Allowance {
+  limit: number;
+  remaining: number;
+  resetsAt: string | null;
+}
+
+/** "renews at 3:40 PM" or "renews tomorrow at 3:40 PM", in the visitor's own time zone. */
+function renewal(resetsAt: string): string {
+  const at = new Date(resetsAt);
+  const time = at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  return at.toDateString() === new Date().toDateString() ? `renews at ${time}` : `renews tomorrow at ${time}`;
+}
+
+async function fetchAllowance(): Promise<Allowance | null> {
+  try {
+    const res = await fetch("/api/concierge", { cache: "no-store" });
+    return res.ok ? ((await res.json()) as { allowance: Allowance }).allowance : null;
+  } catch {
+    return null;
+  }
+}
+
 const WELCOME = "Hi! I'm the concierge. Ask me about your points, how to earn more, or which offering fits you.";
 const GUEST_WELCOME = "Hi! I'm the concierge. Ask me about Piyush, how the shop works, or which offering fits you.";
 const STARTERS = ["What's my balance?", "How can I earn more?", "What should I get?"];
@@ -22,6 +45,8 @@ export function ConciergePanel() {
   const [lines, setLines] = useState<Line[]>([]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
+  const [allowance, setAllowance] = useState<Allowance | null>(null);
+  const outOfQuestions = allowance?.remaining === 0;
   const input = useRef<HTMLInputElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const log = useRef<HTMLDivElement>(null);
@@ -29,6 +54,9 @@ export function ConciergePanel() {
   useEffect(() => {
     if (open) input.current?.focus();
   }, [open]);
+  useEffect(() => {
+    if (open) void fetchAllowance().then((next) => next && setAllowance(next));
+  }, [open, signedIn]);
   useEffect(() => {
     log.current?.scrollTo({ top: log.current.scrollHeight });
   }, [lines, busy]);
@@ -40,7 +68,7 @@ export function ConciergePanel() {
 
   async function send(message: string) {
     const trimmed = message.trim();
-    if (!trimmed || busy) return;
+    if (!trimmed || busy || outOfQuestions) return;
     const fresh = lines.length === 0;
     setLines((l) => [...l, { from: "visitor", text: trimmed }]);
     setText("");
@@ -52,10 +80,12 @@ export function ConciergePanel() {
         body: JSON.stringify({ message: trimmed, fresh }),
       });
       const body = await res.json().catch(() => null);
+      if (body?.allowance) setAllowance(body.allowance);
       if (res.ok) {
         setLines((l) => [...l, { from: "agent", text: body.reply }]);
         if (body.orderPlaced) refreshShop();
       } else {
+        if (res.status === 429) void fetchAllowance().then((next) => next && setAllowance(next));
         setLines((l) => [...l, { from: "error", text: body?.error?.message ?? "That didn't work. Try again." }]);
       }
     } catch {
@@ -110,7 +140,7 @@ export function ConciergePanel() {
             {busy && <p className="w-fit animate-pulse rounded-2xl bg-paper px-3 py-2 text-muted">Thinking…</p>}
           </div>
           <div className="space-y-2 border-t border-line p-3">
-            {lines.length === 0 && (
+            {lines.length === 0 && !outOfQuestions && (
               <div className="flex flex-wrap gap-2">
                 {(signedIn ? STARTERS : GUEST_STARTERS).map((s) => (
                   <button key={s} type="button" onClick={() => send(s)} className="btn-ghost px-2.5 py-1 text-xs">
@@ -137,20 +167,45 @@ export function ConciergePanel() {
                 maxLength={500}
                 autoComplete="off"
                 className="field"
-                placeholder={signedIn ? "Ask about points or offerings" : "Ask about Piyush or the shop"}
+                disabled={outOfQuestions}
+                aria-describedby="concierge-allowance"
+                placeholder={
+                  outOfQuestions
+                    ? "No questions left for now"
+                    : signedIn
+                      ? "Ask about points or offerings"
+                      : "Ask about Piyush or the shop"
+                }
               />
-              <button type="submit" className="btn-primary" disabled={busy || !text.trim()}>
+              <button type="submit" className="btn-primary" disabled={busy || outOfQuestions || !text.trim()}>
                 Send
               </button>
             </form>
-            {!signedIn && (
-              <p className="px-1 text-xs text-muted">
-                <Link href="/signin" className="underline" onClick={() => setOpen(false)}>
-                  Sign in
-                </Link>{" "}
-                to check your points or order from the chat.
-              </p>
-            )}
+            <p id="concierge-allowance" aria-live="polite" className="px-1 text-xs text-muted">
+              {allowance &&
+                (outOfQuestions ? (
+                  <>
+                    You&apos;ve used your {allowance.limit} questions
+                    {allowance.resetsAt ? `; your allowance ${renewal(allowance.resetsAt)}.` : "."}{" "}
+                  </>
+                ) : (
+                  <>
+                    <span className="num font-medium text-ink">{allowance.remaining}</span> of {allowance.limit}{" "}
+                    questions left
+                    {allowance.resetsAt ? `, ${renewal(allowance.resetsAt)}.` : " today."}{" "}
+                  </>
+                ))}
+              This is a free personal project, so questions are limited.
+              {!signedIn && (
+                <>
+                  {" "}
+                  <Link href="/signin" className="underline" onClick={() => setOpen(false)}>
+                    Sign in
+                  </Link>{" "}
+                  for more, and to check your points or order from the chat.
+                </>
+              )}
+            </p>
           </div>
         </section>
       )}

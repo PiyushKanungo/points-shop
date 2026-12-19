@@ -49,10 +49,10 @@ Every push runs [CI](.github/workflows/ci.yml):
 
 | Part | Checks |
 | --- | --- |
-| Storefront | Prettier, ESLint, TypeScript, 35 Vitest unit tests, a production build, and a scan of the browser bundle for leaked secrets |
+| Storefront | Prettier, ESLint, TypeScript, 37 Vitest unit tests, a production build, and a scan of the browser bundle for leaked secrets |
 | Salesforce | Prettier (with the Apex plugin), 8 Jest tests for the Lightning web component, and [Salesforce Code Analyzer](salesforce/code-analyzer.yml) (PMD, ESLint and Flow rules; fails on any High or Critical finding) |
 
-The 99 Apex test methods run on deploy (`npm run test` in `salesforce/`), with 95% org-wide
+The 100 Apex test methods run on deploy (`npm run test` in `salesforce/`), with 95% org-wide
 coverage. A Playwright test (`npm run test:e2e`) walks a visitor from sign-in to a placed order.
 
 ## Run the storefront locally
@@ -109,7 +109,10 @@ npm run test:lwc   # Jest tests for the Lightning web component
 - The concierge's actions accept only a random per-chat key stored on the wallet, so neither a
   visitor nor the model can name another wallet. Guests get no key at all.
 - Sign-in links are single-use, state-changing routes check the request origin, and sign-in
-  emails and guest chats are rate-limited.
+  emails are rate-limited.
+- Every concierge question is an Agentforce request, so the chat has a daily allowance: 5
+  questions for a guest, 20 for a signed-in visitor, and 200 for the whole shop, so no one person
+  can use it up for everyone else. The chat shows each visitor how many they have left.
 
 ## API
 

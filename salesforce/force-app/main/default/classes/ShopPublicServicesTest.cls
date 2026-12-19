@@ -81,6 +81,36 @@ private class ShopPublicServicesTest {
   }
 
   @IsTest
+  static void anAllowanceCanBeReadWithoutUsingIt() {
+    RateLimitService.Request request = new RateLimitService.Request();
+    request.key = 'chat';
+    request.max = 3;
+    request.windowMinutes = 60;
+    request.peek = true;
+    RateLimitService.Result fresh = RateLimitService.check(request);
+    Assert.isTrue(fresh.allowed);
+    Assert.areEqual(3, fresh.remaining);
+    Assert.isNull(fresh.resetsAt, 'No window until the first attempt');
+
+    request.peek = false;
+    RateLimitService.Result first = RateLimitService.check(request);
+    Assert.areEqual(2, first.remaining);
+    Assert.isNotNull(first.resetsAt);
+
+    request.peek = true;
+    RateLimitService.Result peeked = RateLimitService.check(request);
+    Assert.areEqual(2, peeked.remaining, 'Peeking counts nothing');
+    Assert.areEqual(first.resetsAt, peeked.resetsAt);
+
+    request.peek = false;
+    RateLimitService.check(request);
+    RateLimitService.check(request);
+    RateLimitService.Result used = RateLimitService.check(request);
+    Assert.isFalse(used.allowed);
+    Assert.areEqual(0, used.remaining);
+  }
+
+  @IsTest
   static void chatHelpers() {
     Assert.areEqual('a', ConciergeService.textOf('{"type":"Text","value":"a"}'));
     Assert.areEqual('plain', ConciergeService.textOf('plain'));

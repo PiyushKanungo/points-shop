@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { readJson } from "@/lib/api";
-import { assertHuman, limitGuestChat } from "@/lib/bot-check";
+import { assertHuman } from "@/lib/bot-check";
 import { getBackend } from "@/lib/backend";
+import { peekChatAllowance, spendChatQuestion } from "@/lib/chat-allowance";
 import { clearChat, getChat, GUEST, setChat } from "@/lib/chat-cookie";
 import { sendEmail } from "@/lib/email/send";
 import { orderConfirmedEmail, ownerOrderAlert } from "@/lib/email/templates";
@@ -19,8 +20,17 @@ const bodySchema = z.object({
   fresh: z.boolean().optional(),
 });
 
+/** The visitor's question allowance, for the chat panel to show before they ask anything. */
+export async function GET(request: Request) {
+  try {
+    return NextResponse.json({ allowance: await peekChatAllowance(request, await getSession()) });
+  } catch (error) {
+    return errorResponse(error);
+  }
+}
+
 /**
- * One chat turn. The agent sees the visitor's text plus a server-held chat key; nothing else identifies the wallet.
+ * One chat turn, which uses one question of the visitor's daily allowance (see chat-allowance.ts). The agent sees the visitor's text plus a server-held chat key; nothing else identifies the wallet.
  * Visitors who aren't signed in chat as guests: no key, so the agent can talk about the shop but not any wallet.
  */
 export async function POST(request: Request) {
@@ -30,13 +40,13 @@ export async function POST(request: Request) {
     const { message, fresh } = await readJson(request, bodySchema);
     const backend = getBackend();
     const session = await getSession();
+    const allowance = await spendChatQuestion(request, session);
 
     if (!session) {
-      await limitGuestChat(request);
       const previous = fresh ? null : await getChat(GUEST);
       const result = await backend.sendGuestChat(message, previous?.sessionId);
       await setChat({ walletId: GUEST, chatKey: GUEST, sessionId: result.sessionId });
-      return NextResponse.json({ reply: result.reply, orderPlaced: false });
+      return NextResponse.json({ reply: result.reply, orderPlaced: false, allowance });
     }
 
     let chat = fresh ? null : await getChat(session.walletId);
@@ -52,7 +62,7 @@ export async function POST(request: Request) {
     await setChat({ ...chat, sessionId: result.sessionId });
 
     const placed = await emailNewOrders(session.walletId, session.email, result.reply);
-    return NextResponse.json({ reply: result.reply, orderPlaced: placed });
+    return NextResponse.json({ reply: result.reply, orderPlaced: placed, allowance });
   } catch (error) {
     return errorResponse(error);
   }

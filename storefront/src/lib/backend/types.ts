@@ -92,9 +92,19 @@ export interface ChatReply {
   sessionId: string;
 }
 
+/** One key's allowance in its current window. */
+export interface RateLimitResult {
+  /** Whether the attempt was counted (for a peek, whether one would be). */
+  allowed: boolean;
+  /** Attempts left in the window after this one. */
+  remaining: number;
+  /** ISO time the window ends; null before the key's first attempt. */
+  resetsAt: string | null;
+}
+
 export interface ShopBackend {
-  /** Counts one attempt for the key; false when the window's limit is used up. */
-  allow(key: string, max: number, windowMinutes: number): Promise<boolean>;
+  /** Counts one attempt for the key, or with peek only reports the allowance. */
+  rateLimit(key: string, max: number, windowMinutes: number, peek?: boolean): Promise<RateLimitResult>;
   /** The delivered or cancelled email that is due for the order, once; null when none is. */
   claimNotice(orderId: string): Promise<{ email: string; order: Order } | null>;
   releaseNotice(orderId: string): Promise<void>;

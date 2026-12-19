@@ -4,6 +4,7 @@ import type {
   CheckoutResult,
   Order,
   OrderDetails,
+  RateLimitResult,
   ReviewResult,
   ShopBackend,
   TaskResult,
@@ -23,6 +24,8 @@ interface StubState {
   orders: Map<string, Order[]>;
   /** walletId:checkoutKey -> order IDs, for checkout replays */
   checkouts: Map<string, string[]>;
+  /** Rate-limit key -> attempts counted in the current window */
+  limits: Map<string, { count: number; resetsAt: number }>;
   seq: number;
 }
 
@@ -32,9 +35,11 @@ const state: StubState = (globalStore.__pointsShopStub ??= {
   wallets: new Map(),
   orders: new Map(),
   checkouts: new Map(),
+  limits: new Map(),
   seq: 0,
 });
 state.checkouts ??= new Map();
+state.limits ??= new Map();
 
 /** STUB_FAIL=catalog fails getCatalog; STUB_FAIL=all fails every call (Goal 9 testing). */
 function failIfAsked(isCatalog: boolean) {
@@ -74,9 +79,18 @@ export const stubBackend: ShopBackend = {
 
   async releaseNotice() {},
 
-  async allow() {
+  async rateLimit(key: string, max: number, windowMinutes: number, peek = false): Promise<RateLimitResult> {
     failIfAsked(false);
-    return true;
+    const now = Date.now();
+    const open = state.limits.get(key);
+    const window = open && open.resetsAt > now ? open : undefined;
+    const used = window?.count ?? 0;
+    const resetsAt = window ? new Date(window.resetsAt).toISOString() : null;
+    if (peek) return { allowed: used < max, remaining: Math.max(max - used, 0), resetsAt };
+    if (used >= max) return { allowed: false, remaining: 0, resetsAt };
+    const next = { count: used + 1, resetsAt: window?.resetsAt ?? now + windowMinutes * 60_000 };
+    state.limits.set(key, next);
+    return { allowed: true, remaining: max - next.count, resetsAt: new Date(next.resetsAt).toISOString() };
   },
 
   async saveResume(walletId: string, orderId: string): Promise<Order> {

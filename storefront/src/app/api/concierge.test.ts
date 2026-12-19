@@ -12,11 +12,18 @@ vi.mock("next/headers", () => ({
 import { getBackend } from "@/lib/backend";
 import { getChat } from "@/lib/chat-cookie";
 import { setSession } from "@/lib/session";
-import { POST as chat } from "./concierge/route";
+import { GET as allowance, POST as chat } from "./concierge/route";
+import { CHAT_LIMITS } from "@/lib/chat-allowance";
 import { POST as signout } from "./auth/signout/route";
 
 process.env.LOCAL_EMAIL_DIR = ".local-email/concierge-test";
 const ORIGIN = "http://localhost:3100";
+const fromVisitor = (ip: string, body?: unknown) =>
+  new Request(`${ORIGIN}/api/concierge`, {
+    method: body === undefined ? "GET" : "POST",
+    headers: { origin: ORIGIN, "content-type": "application/json", "x-forwarded-for": ip },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
 const req = (body: unknown) =>
   new Request(`${ORIGIN}/api/concierge`, {
     method: "POST",
@@ -51,6 +58,32 @@ describe("concierge", () => {
     expect((await getChat(first))?.sessionId).toBe("stub-session");
     const second = await signIn("chat3@example.com");
     expect(await getChat(second)).toBeNull();
+  });
+
+  it("gives each guest a daily allowance, and a peek spends nothing", async () => {
+    const ip = "203.0.113.7";
+    expect((await (await allowance(fromVisitor(ip))).json()).allowance).toMatchObject({
+      limit: CHAT_LIMITS.guest,
+      remaining: CHAT_LIMITS.guest,
+      resetsAt: null,
+    });
+    for (let i = CHAT_LIMITS.guest - 1; i >= 0; i--) {
+      const res = await chat(fromVisitor(ip, { message: "hi" }));
+      expect((await res.json()).allowance.remaining).toBe(i);
+    }
+    const refused = await chat(fromVisitor(ip, { message: "hi" }));
+    expect(refused.status).toBe(429);
+    expect((await (await allowance(fromVisitor(ip))).json()).allowance.remaining).toBe(0);
+    expect((await chat(fromVisitor("203.0.113.8", { message: "hi" }))).status).toBe(200);
+  });
+
+  it("gives a signed-in visitor their own, larger allowance", async () => {
+    await signIn("chat6@example.com");
+    const res = await allowance(fromVisitor("203.0.113.7"));
+    expect((await res.json()).allowance).toMatchObject({
+      limit: CHAT_LIMITS.signedIn,
+      remaining: CHAT_LIMITS.signedIn,
+    });
   });
 
   it("is cleared on sign out", async () => {

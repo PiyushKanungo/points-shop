@@ -6,6 +6,7 @@ import type {
   ChatReply,
   CheckoutResult,
   Order,
+  RateLimitResult,
   ReviewResult,
   ShopBackend,
   TaskResult,
@@ -133,8 +134,8 @@ export const salesforceBackend: ShopBackend = {
     await call("POST", `notices/${enc(orderId)}/release`, {});
   },
 
-  allow: async (key, max, windowMinutes) =>
-    (await call<{ allowed: boolean }>("POST", "limit", { key, max, windowMinutes })).allowed,
+  rateLimit: (key, max, windowMinutes, peek = false) =>
+    call<RateLimitResult>("POST", "limit", { key, max, windowMinutes, peek }),
 
   saveResume: async (walletId, orderId, pdf) =>
     (await call<{ order: Order }>("POST", `wallets/${enc(walletId)}/orders/${enc(orderId)}/resume`, { pdf }, 30_000))
