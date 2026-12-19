@@ -2,12 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useSession } from "./Header";
 import { refreshShop } from "./refresh";
 
 export function AddToCartButton({ slug }: { slug: string }) {
   const router = useRouter();
   const [state, setState] = useState<"idle" | "busy" | "added">("idle");
   const [error, setError] = useState<string | null>(null);
+  const inCart = useSession()?.cartSlugs?.includes(slug) ?? false;
 
   async function add() {
     setState("busy");
@@ -31,7 +33,7 @@ export function AddToCartButton({ slug }: { slug: string }) {
     refreshShop();
   }
 
-  if (state === "added") {
+  if (state === "added" || inCart) {
     return (
       <a href="/cart" className="btn-ghost">
         In your cart: view

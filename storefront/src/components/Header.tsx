@@ -11,15 +11,24 @@ export interface SessionInfo {
   balance?: number | null;
   taskCounts?: Record<string, number>;
   cartCount: number;
+  /** Slugs of the offerings in the cart. */
+  cartSlugs?: string[];
 }
 
-async function fetchSession(): Promise<SessionInfo | null> {
-  try {
-    const res = await fetch("/api/session", { cache: "no-store" });
-    return res.ok ? ((await res.json()) as SessionInfo) : null;
-  } catch {
-    return null; // Header stays in its loading state; pages show their own errors.
-  }
+let inFlight: Promise<SessionInfo | null> | null = null;
+
+/**
+ * Loads the session once for every component that asks at the same moment (header, buttons,
+ * panels), instead of one request each.
+ */
+function fetchSession(): Promise<SessionInfo | null> {
+  inFlight ??= fetch("/api/session", { cache: "no-store" })
+    .then((res) => (res.ok ? (res.json() as Promise<SessionInfo>) : null))
+    .catch(() => null) // Header stays in its loading state; pages show their own errors.
+    .finally(() => {
+      inFlight = null;
+    });
+  return inFlight;
 }
 
 export function useSession(): SessionInfo | null {

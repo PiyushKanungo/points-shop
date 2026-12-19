@@ -122,10 +122,15 @@ export function FulfilmentForm({
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           className="field"
+          aria-describedby="question-count"
           placeholder="Context helps: which SFCC setup (SFRA, PWA Kit, Storefront Next), what you tried, what happened."
         />
         <div className="flex items-center justify-between gap-3">
-          <span className="text-xs text-muted">{question.length}/2000</span>
+          <span id="question-count" aria-live="polite" className="text-xs text-muted">
+            {question.trim().length < 20
+              ? `At least 20 characters (${20 - question.trim().length} to go)`
+              : `${question.length}/2000`}
+          </span>
           <button type="submit" className="btn-primary" disabled={busy || question.trim().length < 20}>
             {busy ? "Sending…" : "Send question"}
           </button>

@@ -16,16 +16,16 @@ export function escapeHtml(value: string): string {
 }
 
 function layout(title: string, bodyHtml: string): string {
-  return `<!doctype html><html><body style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#2b2622;background:#faf7f2;padding:24px">
-<div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:12px;padding:28px;border:1px solid #ece4d8">
-<h1 style="font-size:20px;margin:0 0 16px">${escapeHtml(title)}</h1>
+  return `<!doctype html><html><body style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#1c1a17;background:#f3efe7;padding:24px;line-height:1.55">
+<div style="max-width:520px;margin:0 auto;background:#fbf9f5;border-radius:12px;padding:28px;border:1px solid #ddd5c7">
+<h1 style="font-size:22px;font-weight:600;letter-spacing:-0.01em;margin:0 0 16px">${escapeHtml(title)}</h1>
 ${bodyHtml}
-<p style="color:#8a7f73;font-size:12px;margin-top:28px">Piyush's Points Shop is a personal portfolio project. You're getting this because someone (hopefully you) used this email on the shop.</p>
+<p style="color:#625b51;font-size:12px;margin-top:28px">Piyush's Points Shop is a personal portfolio project. You're getting this because someone (hopefully you) used this email on the shop.</p>
 </div></body></html>`;
 }
 
 function button(href: string, label: string): string {
-  return `<p><a href="${escapeHtml(href)}" style="display:inline-block;background:#c2410c;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:600">${escapeHtml(label)}</a></p>`;
+  return `<p><a href="${escapeHtml(href)}" style="display:inline-block;background:#1c1a17;color:#fbf9f5;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:600">${escapeHtml(label)}</a></p>`;
 }
 
 export function nextStepFor(type: FulfilmentType): string {
@@ -44,7 +44,7 @@ export function magicLinkEmail(link: string): EmailContent {
     subject: "Your sign-in link for Piyush's Points Shop",
     html: layout(
       "Sign in to Piyush's Points Shop",
-      `<p>Tap the button and then press <strong>Sign in</strong>. The link works once and expires in 15 minutes.</p>${button(link, "Open sign-in page")}<p style="font-size:13px;color:#6b6157">Didn't ask for this? You can ignore this email.</p>`,
+      `<p>Tap the button and then press <strong>Sign in</strong>. The link works once and expires in 15 minutes.</p>${button(link, "Open sign-in page")}<p style="font-size:13px;color:#625b51">Didn't ask for this? You can ignore this email.</p>`,
     ),
     text: `Sign in to Piyush's Points Shop\n\nOpen this link, then press Sign in. It works once and expires in 15 minutes:\n${link}\n\nDidn't ask for this? Ignore this email.`,
   };
