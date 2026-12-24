@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 
-const siteUrl = (process.argv[2] ?? "https://points-shop.vercel.app").replace(/\/$/, "");
+const siteUrl = (process.argv[2] ?? "https://points.piyushkanungo.com").replace(/\/$/, "");
 const local = Object.fromEntries(
   readFileSync(".env.local", "utf8")
     .split(/\r?\n/)

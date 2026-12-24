@@ -1,1 +1,11 @@
-{ "framework": "nextjs" }
+{
+  "framework": "nextjs",
+  "redirects": [
+    {
+      "source": "/((?!api/).*)",
+      "has": [{ "type": "host", "value": "points-shop.vercel.app" }],
+      "destination": "https://points.piyushkanungo.com/$1",
+      "permanent": true
+    }
+  ]
+}

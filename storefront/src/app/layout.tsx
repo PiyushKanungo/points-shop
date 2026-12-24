@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     "Piyush's Points Shop is a free side project by Piyush Kanungo, a Salesforce B2C Commerce developer. Earn points by saying hi, then spend them on SFCC questions, resume reviews, career chats and mock interviews.",
   authors: [{ name: "Piyush Kanungo", url: "https://www.piyushkanungo.com/" }],
   twitter: { card: "summary_large_image" },
-  // Google Search Console ownership check for https://points-shop.vercel.app/
+  // Google Search Console ownership check for the old https://points-shop.vercel.app/ property
   verification: { google: "R5F0b-OC-qP1KDTLUzoGL8QhvZ_FJM-RvT9cpjXgHTo" },
 };
 
