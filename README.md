@@ -3,7 +3,7 @@
 [![CI](https://github.com/PiyushKanungo/points-shop/actions/workflows/ci.yml/badge.svg)](https://github.com/PiyushKanungo/points-shop/actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
-**Live: [points-shop.vercel.app](https://points-shop.vercel.app)**
+**Live: [points.piyushkanungo.com](https://points.piyushkanungo.com)**
 
 A small, real shop where the currency is points instead of money. Visitors earn points by
 interacting with me (signing up, leaving feedback, saying hi on LinkedIn) and spend them on things
