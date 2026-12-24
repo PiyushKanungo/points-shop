@@ -7,7 +7,8 @@ export function Footer({ githubUrl, bmacUrl }: { githubUrl?: string; bmacUrl?: s
             <span className="text-ink">A personal portfolio project.</span> Built and run by Piyush on Salesforce and
             Next.js, with no uptime promises.
           </p>
-          <p>
+          {/* data-nosnippet keeps this line out of Google's search-result descriptions. */}
+          <p data-nosnippet>
             Privacy: the shop stores your email, your points history, and what you send with an order. Email Piyush any
             time to have it all deleted.
           </p>
